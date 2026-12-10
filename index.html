@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EGO MIRROR">
+<meta name="theme-color" content="#2b1d63">
+<meta name="description" content="EGO MIRROR เกมปาร์ตี้สะท้อนตนเอง จับมอนสเตอร์ความคิด รุมตีบอสอีโก้ เล่นออฟไลน์ได้ทุกอุปกรณ์">
+<title>EGO MIRROR · ผจญภัยจับมอนสเตอร์ความคิด</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%235b3a22'/%3E%3Cellipse cx='256' cy='240' rx='132' ry='168' fill='%23f2c14e'/%3E%3Cellipse cx='256' cy='240' rx='104' ry='140' fill='%23cfe6f5'/%3E%3Cpath d='M200 170q30-40 70-30' stroke='%23fff' stroke-width='18' fill='none' stroke-linecap='round'/%3E%3Ctext x='256' y='470' font-family='Arial,sans-serif' font-size='64' font-weight='900' fill='%23fffaf0' text-anchor='middle'%3EEGO%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#2b2118; --muted:#7a6a58; --cream:#fffaf0; --paper:#fff6e6;
+  --S:#2f6fb5; --S2:#1f4f8a; --M:#e8833a; --M2:#b85d1c; --C:#1f9e94; --C2:#127068;
+  --gold:#f2c14e; --gold2:#b07a12; --pink:#ff6fa8; --ok:#2fbf7a; --hp:#ff4d6d;
+  --bg1:#2b1d63; --bg2:#4a2f8f; --bg3:#7b3fa0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg1)}
+html,body{margin:0;min-height:100%;overflow-x:hidden}
+body{font-family:-apple-system,"Sukhumvit Set","Thonburi","Noto Sans Thai","Leelawadee UI","Tahoma",sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%,rgba(255,255,255,.14) 0 2px,transparent 3px) 0 0/90px 90px,
+    radial-gradient(circle at 60% 40%,rgba(255,255,255,.10) 0 1.5px,transparent 2.5px) 0 0/130px 130px,
+    radial-gradient(ellipse at 15% 0%,#7b5cff55,transparent 55%),
+    radial-gradient(ellipse at 90% 100%,#ff7eb355,transparent 55%),
+    linear-gradient(165deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+  background-attachment:fixed;-webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior-y:none}
+input,textarea,select{-webkit-user-select:text;user-select:text;font:inherit;color:var(--ink);font-size:18px !important}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none;touch-action:manipulation}
+button:disabled{cursor:default}
+#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background:rgba(22,12,52,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;box-shadow:0 2px 14px rgba(0,0,0,.3)}
+.logo{font-weight:900;font-size:18px;letter-spacing:.5px;white-space:nowrap}
+.logo span{color:var(--gold)}
+.rchip{min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(255,255,255,.12);border-radius:14px;padding:6px 12px;font-size:14px;line-height:1.2}
+.rchip b{font-size:17px;color:var(--gold)}
+.rchip .cat{background:rgba(255,255,255,.18);border-radius:10px;padding:2px 8px;white-space:nowrap}
+.sp{flex:1}
+.ibtn{width:48px;height:48px;flex:none;border-radius:14px;background:rgba(255,255,255,.14);font-size:22px;display:grid;place-items:center;transition:transform .15s}
+.ibtn:active{transform:scale(.9)}
+.ibtn.gulp{animation:gulp .5s}
+.clock{height:48px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-weight:900;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock.run{background:rgba(47,191,122,.35)}
+.clock.over{background:rgba(255,77,109,.35)}
+
+/* ---------- main stage ---------- */
+.main{flex:1;display:flex;flex-direction:column;align-items:center;padding:16px 14px 32px;gap:16px}
+.wrap{width:100%;max-width:760px;display:flex;flex-direction:column;gap:16px}
+.wrap.wide{max-width:1100px}
+.panel{background:var(--cream);border-radius:24px;padding:18px 18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.panel h2{margin:0 0 12px;font-size:20px;display:flex;align-items:center;gap:8px}
+.panel h2 .n{width:34px;height:34px;border-radius:50%;background:var(--bg2);color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
+.cta{display:flex;flex-direction:column;align-items:center;gap:10px}
+.big{min-height:68px;width:min(100%,480px);font-size:22px;font-weight:900;border-radius:22px;padding:10px 26px;line-height:1.25;
+  background:linear-gradient(#ffe07a,#f2b134);color:#3a2a10;box-shadow:0 7px 0 var(--gold2),0 12px 24px rgba(0,0,0,.3);transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(5px);box-shadow:0 2px 0 var(--gold2),0 4px 10px rgba(0,0,0,.3)}
+.big.pink{background:linear-gradient(#ff9cc6,#ff5c98);color:#fff;box-shadow:0 7px 0 #b02a63,0 12px 24px rgba(0,0,0,.3)}
+.big.green{background:linear-gradient(#5fe0a2,#22a866);color:#fff;box-shadow:0 7px 0 #137045,0 12px 24px rgba(0,0,0,.3)}
+.big.red{background:linear-gradient(#ff8a65,#e0442a);color:#fff;box-shadow:0 7px 0 #8c2414,0 12px 24px rgba(0,0,0,.3)}
+.big.calm{background:rgba(255,255,255,.18);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);font-size:19px;min-height:60px}
+.big.pulse{animation:bob 1.6s ease-in-out infinite}
+.btn2{min-height:52px;padding:0 20px;border-radius:16px;font-weight:800;font-size:17px;background:#efe3cb;color:var(--ink);box-shadow:0 4px 0 #cdb58c}
+.btn2:active{transform:translateY(3px);box-shadow:0 1px 0 #cdb58c}
+.btn2.dark{background:rgba(255,255,255,.16);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btn2.ghost{background:transparent;box-shadow:none;color:rgba(255,255,255,.8);text-decoration:underline;text-underline-offset:4px;font-weight:700;font-size:15px;min-height:44px}
+.panel .btn2.ghost{color:var(--muted)}
+.muted{color:var(--muted)} .small{font-size:14px}
+.white{color:#fff}
+.stageTitle{color:#fff;text-align:center;font-weight:900;font-size:clamp(20px,3.2vw,28px);text-shadow:0 2px 8px rgba(0,0,0,.35);margin:0}
+.stageSub{color:rgba(255,255,255,.85);text-align:center;font-size:16px;margin:-6px 0 0}
+
+/* ---------- setup ---------- */
+.hero{text-align:center;color:#fff;padding:6px 0 0}
+.hero .mir{width:78px;height:98px;margin:0 auto 6px;border-radius:50%;border:6px solid var(--gold);background:radial-gradient(ellipse at 35% 30%,#fff,#cfe6f5 40%,#8bb3cf);box-shadow:0 0 0 6px rgba(255,255,255,.18),0 0 40px rgba(242,193,78,.6);animation:bob 3s ease-in-out infinite}
+.hero h1{margin:4px 0 2px;font-size:clamp(30px,6vw,44px);letter-spacing:1px}
+.hero h1 span{color:var(--gold)}
+.hero p{margin:0;font-size:17px;opacity:.9}
+.routes{display:grid;grid-template-columns:repeat(5,1fr) 1.6fr;gap:10px}
+.rt{min-height:72px;border-radius:18px;background:#fff;border:4px solid #e6d5b5;font-weight:900;font-size:26px;color:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;transition:transform .12s}
+.rt small{font-size:12px;font-weight:700;color:var(--muted)}
+.rt.on{border-color:var(--bg2);background:#efe8ff;box-shadow:0 4px 0 var(--bg2);transform:translateY(-2px)}
+.rt.spin{background:#fff3c4;border-color:var(--gold)}
+.rt.rnd{font-size:18px;background:linear-gradient(#ffe07a,#f2b134);border-color:#e0a21c;color:#3a2a10}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{min-height:120px;border-radius:20px;background:#fff;border:4px solid #e6d5b5;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.mode .e{font-size:38px;line-height:1}
+.mode b{font-size:18px;line-height:1.3}
+.mode small{font-size:14px;color:var(--muted);line-height:1.35}
+.mode.on{border-color:var(--ok);background:#e6f8ee;box-shadow:0 4px 0 var(--ok)}
+.cnt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cnt button{min-height:52px;min-width:52px;padding:0 14px;border-radius:16px;background:#fff;border:3px solid #e6d5b5;font-weight:900;font-size:18px}
+.cnt button.on{border-color:var(--pink);background:#ffe8f1;box-shadow:0 3px 0 var(--pink)}
+.cnt .solo{font-size:16px}
+.plist{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px;border:3px solid var(--pc)}
+.avaBtn{width:60px;height:60px;flex:none;border-radius:50%;background:var(--pc);font-size:34px;display:grid;place-items:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);position:relative}
+.avaBtn:after{content:"✎";position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--ink);font-size:12px;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.plist>*{min-width:0}
+.prow input{flex:1;min-width:0;width:100%;border:0;background:#f6efe1;border-radius:12px;height:52px;padding:0 12px;outline:none}
+.team{margin-top:12px;display:flex;align-items:center;gap:10px}
+.team input{flex:1;min-width:0;border:2px solid #e6d5b5;background:#fff;border-radius:14px;height:52px;padding:0 12px;outline:none}
+.avaGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.avaGrid button{height:64px;border-radius:16px;background:#fff;font-size:36px;border:3px solid #eee}
+.avaGrid button.on{border-color:var(--pink);background:#ffe8f1}
+.avaGrid button.taken{opacity:.45}
+
+/* ---------- avatars / pass screen ---------- */
+.ava{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--pc,#ccc);font-size:26px;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.pass{width:min(100%,560px);margin:0 auto;border-radius:30px;padding:30px 22px 24px;text-align:center;color:#fff;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 22px,rgba(255,255,255,.06) 22px 44px),var(--pc);box-shadow:0 18px 40px rgba(0,0,0,.4);animation:rise .35s cubic-bezier(.3,.8,.3,1.2)}
+.pass .bigAva{width:130px;height:130px;margin:0 auto 10px;border-radius:50%;background:#fff;font-size:80px;display:grid;place-items:center;box-shadow:0 8px 0 rgba(0,0,0,.18);animation:wiggle 2.2s ease-in-out infinite}
+.pass .lbl{font-size:18px;opacity:.95}
+.pass h2{margin:4px 0 8px;font-size:clamp(28px,6vw,38px);line-height:1.2}
+.pass p{margin:0 0 20px;font-size:17px;opacity:.95}
+.pass .big{background:#fff;color:var(--ink);box-shadow:0 7px 0 rgba(0,0,0,.25)}
+.who{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.who .ava{width:46px;height:46px;font-size:26px;position:relative;opacity:.55;transition:.2s}
+.who .ava.cur{opacity:1;transform:scale(1.18);box-shadow:0 0 0 4px #fff,0 0 18px rgba(255,255,255,.8)}
+.who .ava.ok{opacity:1}
+.who .ava.ok:after{content:"✓";position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;border:2px solid #fff}
+.track{display:flex;gap:6px;justify-content:center}
+.track i{width:34px;height:10px;border-radius:6px;background:rgba(255,255,255,.2)}
+.track i.on{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.track i.done{background:var(--ok)}
+
+/* ---------- cards ---------- */
+.cw{perspective:1400px;margin:0 auto;position:relative}
+.cw.big3{width:min(480px,90vw);height:clamp(300px,50vh,460px)}
+.cw.big3 .front .bd{font-size:clamp(19px,2.9vh,26px)}
+.cw.mid3{width:min(400px,86vw);height:clamp(320px,56vh,520px)}
+.c3{position:relative;width:100%;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.25,1.15);cursor:pointer}
+.c3.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.2),0 16px 34px rgba(0,0,0,.4)}
+.back{display:grid;place-items:center;border:8px solid #fff}
+.back.bS{background:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 12px,transparent 12px 24px),radial-gradient(circle,#4b8ad0,var(--S2))}
+.back.bM{background:repeating-linear-gradient(45deg,rgba(255,255,255,.1) 0 12px,transparent 12px 24px),radial-gradient(circle,#f5a261,var(--M2))}
+.back.bC{background:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 12px,transparent 12px 24px),radial-gradient(circle,#3cc1b5,var(--C2))}
+.c3:not(.flipped) .back{animation:glow 1.8s infinite}
+.emb{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;text-align:center;padding:12px}
+.emb .mir{width:96px;height:120px;border-radius:50%;border:6px solid var(--gold);background:radial-gradient(ellipse at 35% 30%,#fff,#cfe6f5 40%,#8bb3cf);box-shadow:0 0 0 5px rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.3)}
+.emb b{font-size:22px;letter-spacing:1px}
+.emb .en{font-size:14px;letter-spacing:3px;opacity:.9}
+.emb .th{font-size:17px;font-weight:800;background:rgba(0,0,0,.22);padding:4px 14px;border-radius:20px}
+.emb .q{font-size:46px;font-weight:900;opacity:.9}
+.front{transform:rotateY(180deg);background:var(--cream);display:flex;flex-direction:column;border:8px solid var(--cc)}
+.front .hd,.mini .hd,.zc .hd{background:var(--cc);color:#fff;padding:8px 14px 10px;font-size:12px;letter-spacing:1.5px;font-weight:700;line-height:1.25}
+.front .hd b,.mini .hd b{display:block;font-size:clamp(19px,2.8vh,24px);letter-spacing:0;line-height:1.3}
+.front .bd{flex:1;min-height:0;padding:12px 16px;font-size:clamp(17px,2.6vh,22px);line-height:1.6;overflow:auto;-webkit-overflow-scrolling:touch}
+.front .mon{height:40%;min-height:100px;display:flex;justify-content:center;padding:8px 0 0}
+.front .mon svg,.mini .mon svg{height:100%;width:auto}
+.c3.flipped .mon svg{animation:monpop .9s .55s cubic-bezier(.2,1.7,.4,1) both}
+.fS{--cc:var(--S)} .fM{--cc:var(--M)} .fC{--cc:var(--C)}
+.mini{border-radius:20px;background:var(--cream);border:6px solid var(--cc);overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.mini .bd{padding:10px 14px 12px;font-size:17px;line-height:1.6}
+.mini .mon{height:120px;display:flex;justify-content:center;padding-top:8px}
+.mini.zoomable{cursor:zoom-in}
+
+/* ---------- wizard ---------- */
+.steps{display:flex;gap:6px;justify-content:center}
+.steps span{padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.75);font-weight:800;font-size:14px}
+.steps span.on{background:#fff;color:var(--ink)}
+.steps span.on.S{background:#cfe0f5} .steps span.on.M{background:#ffd7b8} .steps span.on.C{background:#c4efe9}
+.steps span.past{background:rgba(47,191,122,.5);color:#fff}
+.wiz{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.qbox{background:var(--paper);border-radius:26px;padding:20px 18px;box-shadow:0 12px 30px rgba(0,0,0,.3);border-top:10px solid var(--cc,var(--bg2));animation:rise .3s cubic-bezier(.3,.8,.3,1.2)}
+.qtag{display:inline-block;background:var(--cc,var(--bg2));color:#fff;border-radius:10px;padding:3px 12px;font-size:14px;font-weight:800;margin-bottom:8px}
+.qbox h2{margin:0 0 6px;font-size:clamp(22px,3.4vw,30px);line-height:1.35}
+.qbox .hint{margin:0 0 14px;color:var(--muted);font-size:16px;line-height:1.5}
+.fl{display:block;margin:0 0 14px}
+.fl span{display:block;font-weight:800;font-size:18px;margin-bottom:6px}
+textarea{width:100%;min-height:110px;border:3px solid #e6d5b5;border-radius:18px;padding:12px 14px;background:#fff;outline:none;line-height:1.55;resize:vertical}
+textarea:focus{border-color:var(--cc,var(--bg2));box-shadow:0 0 0 4px rgba(255,255,255,.6)}
+.feels{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.feels button{min-height:44px;padding:0 12px;border-radius:22px;background:#fff;border:2px solid #e6d5b5;font-weight:700;font-size:16px}
+.feels button:active{transform:scale(.94)}
+.nav{display:flex;gap:10px;align-items:center;margin-top:6px}
+.nav .big{flex:1;width:auto}
+.nav .big.skip{background:linear-gradient(#f1e7d4,#dccaa8);box-shadow:0 7px 0 #b69d70,0 12px 24px rgba(0,0,0,.2);color:var(--ink)}
+.paperBox{display:flex;gap:14px;align-items:center;background:#fff;border:3px dashed #cdb58c;border-radius:18px;padding:14px;margin:0 0 14px;font-size:18px;font-weight:700;line-height:1.5}
+.paperBox .pe{font-size:42px}
+.paperBox ul{margin:4px 0 0;padding-left:20px;font-weight:600;font-size:16px}
+.solo{text-align:center}
+.catchBox{text-align:center}
+.catchBox .monBig{width:min(240px,60vw);margin:0 auto;animation:bob 2s ease-in-out infinite}
+.catchBox .monBig svg{width:100%;height:auto}
+.catchBox h2{color:#fff;margin:6px 0 4px}
+.catchBox .mname{display:inline-block;background:var(--M);color:#fff;font-weight:900;font-size:20px;padding:6px 16px;border-radius:16px;margin-bottom:6px}
+.catchBox p{color:rgba(255,255,255,.9);font-size:17px;margin:4px 0 14px;line-height:1.5}
+.caught{display:inline-block;font-weight:900;color:#fff;background:var(--ok);padding:8px 18px;border-radius:18px;font-size:18px;animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}
+.ptog{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 16px}
+.ptog button{min-width:96px;min-height:96px;border-radius:20px;background:rgba(255,255,255,.16);color:#fff;font-weight:800;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;border:3px solid transparent}
+.ptog button .ava{width:52px;height:52px;font-size:32px}
+.ptog button.on{background:#fff;color:var(--ink);border-color:var(--gold);box-shadow:0 0 18px rgba(242,193,78,.8)}
+.doneBox{text-align:center;color:#fff}
+.doneBox .burst{font-size:90px;line-height:1;animation:monpop .8s cubic-bezier(.2,1.7,.4,1)}
+.doneBox h2{font-size:clamp(26px,5vw,36px);margin:8px 0 6px}
+.doneBox p{font-size:18px;margin:0 0 18px;opacity:.95}
+.power{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border-radius:18px;padding:10px 18px;font-weight:900;font-size:20px;margin-bottom:16px}
+
+/* ---------- boss arena ---------- */
+.arena{text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:12px}
+.arena h2{margin:0;font-size:clamp(26px,5vw,38px);text-shadow:0 3px 12px rgba(0,0,0,.4)}
+.bossWrap{position:relative;width:min(300px,62vw);aspect-ratio:1;margin:0 auto}
+.bossWrap:before{content:"";position:absolute;inset:-10%;border-radius:50%;background:radial-gradient(circle,var(--aura,rgba(255,77,109,.45)),transparent 65%);animation:pulse 2s infinite}
+.bossImg{position:relative;width:100%;height:100%;animation:float 2.6s ease-in-out infinite}
+.bossImg svg{width:100%;height:100%;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45))}
+.bossWrap.shake .bossImg{animation:shake .5s}
+.bossWrap.flash .bossImg svg{filter:brightness(2.2) drop-shadow(0 0 20px #fff)}
+.bossWrap.explode .bossImg{animation:explode 1.1s forwards}
+.arena.dead .bossImg{filter:grayscale(1);opacity:.35;transform:rotate(-14deg) scale(.85);animation:none}
+.dmg{position:absolute;left:50%;top:30%;font-weight:900;font-size:44px;color:#fff;-webkit-text-stroke:2px #b0102c;text-shadow:0 4px 0 #b0102c;pointer-events:none;animation:dmgUp 1s ease-out forwards;white-space:nowrap}
+.spark{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--gold);pointer-events:none;animation:sparkOut .7s ease-out forwards}
+.hpbar{position:relative;width:min(560px,92%);height:34px;border-radius:18px;background:rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.6);overflow:hidden}
+.hpfill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff8fa3,var(--hp));transition:width .5s cubic-bezier(.3,.8,.3,1)}
+.hpbar .seg{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),rgba(0,0,0,.25) calc(5% - 2px) 5%)}
+.hptxt{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:17px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.bhint{margin:0;font-size:17px;opacity:.92;max-width:600px;line-height:1.5}
+.atkRow{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%}
+.ab{width:150px;min-height:120px;border-radius:22px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:17px;
+  background:rgba(255,255,255,.14);color:rgba(255,255,255,.75);border:3px solid rgba(255,255,255,.2)}
+.ab .ava{width:54px;height:54px;font-size:32px}
+.ab small{font-size:13px;font-weight:700;opacity:.9}
+.ab.can{background:linear-gradient(#ff8a65,#e0442a);color:#fff;border-color:#fff;box-shadow:0 6px 0 #8c2414;animation:glow2 1.3s infinite}
+.ab.can:active{transform:translateY(4px);box-shadow:0 2px 0 #8c2414}
+.ab.hit{background:rgba(47,191,122,.35);color:#fff;border-color:rgba(47,191,122,.9)}
+
+/* ---------- v5: โหมดเกม / ประวัติ / บอสสุ่ม / วงล้อ / การ์ดอีเวนต์ ---------- */
+.pmodes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pm{border-radius:22px;background:#fff;border:4px solid #e6d5b5;padding:14px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;min-height:150px;transition:transform .12s}
+.pm .e{font-size:46px;line-height:1}
+.pm b{font-size:19px;line-height:1.3}
+.pm small{font-size:14px;color:var(--muted);line-height:1.4}
+.pm.fun.on{border-color:var(--pink);background:#ffe8f1;box-shadow:0 5px 0 var(--pink);transform:translateY(-2px)}
+.pm.res.on{border-color:var(--bg2);background:#efe8ff;box-shadow:0 5px 0 var(--bg2);transform:translateY(-2px)}
+.subbox{margin-top:14px;background:#fff6e6;border-radius:18px;padding:12px;border:2px dashed #e0cfae}
+.subbox h3{margin:0 0 8px;font-size:17px}
+.lineup{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.lu{display:flex;flex-direction:column;align-items:center;min-width:74px;padding:8px 6px;border-radius:16px;background:#fff;border:3px solid #e6d5b5;font-weight:800;font-size:13px;line-height:1.25;animation:monpop .5s both}
+.lu .ce{font-size:28px;line-height:1.1}
+.lu .rn{font-size:11px;color:var(--muted)}
+.lineup .ar{color:var(--muted);font-weight:900}
+.hist{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:15px;font-weight:700}
+.hdots{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;flex:1;min-width:170px}
+.hdots i{height:12px;border-radius:4px;background:#e6d5b5}
+.hdots i.on{background:var(--ok)}
+.hdots i.now{background:var(--pink)}
+.rowBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.bbadge{position:absolute;right:-4%;top:0;width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:38px;box-shadow:0 4px 0 rgba(0,0,0,.25);animation:wiggle 2.4s ease-in-out infinite;z-index:2}
+.persona{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:16px;background:var(--bc);color:#fff;font-weight:900;font-size:19px;box-shadow:0 4px 0 rgba(0,0,0,.25);border:3px solid rgba(255,255,255,.7)}
+.bline{font-size:18px;font-style:italic;opacity:.95;margin:0}
+.weak{background:rgba(255,255,255,.13);border:2px dashed rgba(255,255,255,.6);border-radius:18px;padding:10px 16px;font-size:16px;line-height:1.55;max-width:600px}
+.weak b{color:var(--gold)}
+.boost{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.boost span{background:linear-gradient(#ffe07a,#f2b134);color:#3a2a10;border-radius:14px;padding:6px 12px;font-weight:900;font-size:16px;animation:bob 1.6s ease-in-out infinite}
+.weakFlash{margin:0 auto;max-width:480px;background:linear-gradient(#ffe07a,#f2b134);color:#3a2a10;border-radius:16px;padding:10px 14px;font-weight:900;text-align:center;font-size:17px;line-height:1.4;animation:stamp .5s cubic-bezier(.2,1.6,.4,1);box-shadow:0 5px 0 var(--gold2)}
+.wheelBox{position:relative;width:min(300px,70vw);aspect-ratio:1;margin:10px auto 4px}
+.wheel{position:absolute;inset:0;border-radius:50%;border:8px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 0 0 4px rgba(0,0,0,.08);transition:transform 3.4s cubic-bezier(.12,.75,.18,1)}
+.wheel .wa{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:32px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.wheelPin{position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:36px solid var(--gold);filter:drop-shadow(0 3px 2px rgba(0,0,0,.45));z-index:3}
+.wheelHub{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#fff,#cfe6f5 45%,#8bb3cf);border:5px solid var(--gold);z-index:2;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.orderRow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;min-height:90px}
+.oc{display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;font-weight:800;font-size:14px;animation:monpop .45s both;max-width:86px;text-align:center;line-height:1.2}
+.oc .ava{width:54px;height:54px;font-size:32px}
+.oc .no{background:var(--gold);color:#3a2a10;border-radius:10px;padding:0 8px;font-size:13px;font-weight:900}
+.orderRow .ar{color:#fff;font-weight:900;font-size:22px;opacity:.85;animation:fade .3s both}
+.miniOrder{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap;color:#fff;font-weight:800;font-size:14px}
+.miniOrder .ava{width:34px;height:34px;font-size:20px}
+.cw.evtc{width:min(360px,82vw);height:clamp(270px,42vh,400px)}
+.back.bE{background:repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 12px,transparent 12px 24px),radial-gradient(circle,#c39bff,#5b2fa0)}
+.front.fE{--cc:var(--ec,#7b3fa0)}
+.front.fE .bd{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.front.fE .ee{font-size:clamp(56px,9vh,84px);line-height:1}
+.evPanel{text-align:center}
+.anon{background:#fff;border:3px dashed var(--ec,#3f82c9);border-radius:18px;padding:14px 16px;font-size:20px;line-height:1.6;margin:10px 0;white-space:pre-wrap;color:var(--ink);text-align:left}
+.reveal{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:900;padding:8px 16px;border-radius:20px;background:#e6f8ee;border:3px solid var(--ok);animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}
+.reveal .ava{width:56px;height:56px;font-size:34px}
+.star{width:140px;height:140px;margin:6px auto;border-radius:50%;display:grid;place-items:center;font-size:84px;background:#fff;box-shadow:0 0 0 8px var(--pc),0 0 40px rgba(255,92,152,.8);animation:wiggle 2.2s ease-in-out infinite}
+.starters{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.starters span{background:#ffe8f1;border:2px solid #ffb3d0;border-radius:16px;padding:4px 12px;font-weight:700;font-size:15px}
+.hintBox{background:#e6f7f5;border-left:6px solid var(--C);border-radius:12px;padding:10px 14px;margin:10px 0;text-align:left;font-size:17px;line-height:1.6}
+.hintBox ul{margin:4px 0 0;padding-left:20px}
+.fixRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.fixRow button{min-height:64px;padding:6px 14px 6px 6px;border-radius:32px;background:#fff;border:3px solid #e6d5b5;display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.fixRow button.ok{border-color:var(--ok);background:#e6f8ee}
+.lay-S .pmodes{grid-template-columns:1fr}
+.lay-S .pm{min-height:0;flex-direction:row;text-align:left;gap:12px;justify-content:flex-start;padding:12px}
+.lay-S .pm .tx{display:flex;flex-direction:column}
+.lay-S .wheelBox{width:min(260px,68vw)}
+.lay-S .lineup{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.lay-S .lineup .ar{display:none}
+.lay-S .lu{min-width:0;font-size:12px;padding:6px 2px}
+.lay-S .lu .ce{font-size:24px}
+
+/* ---------- tests ---------- */
+.tcard{width:min(100%,640px);margin:0 auto;background:var(--paper);border-radius:28px;padding:20px 18px 18px;box-shadow:0 14px 34px rgba(0,0,0,.35);text-align:center;animation:rise .3s cubic-bezier(.3,.8,.3,1.2)}
+.tcard .th{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:17px;color:var(--muted)}
+.dots10{display:flex;gap:5px;justify-content:center;margin:10px 0 14px}
+.dots10 i{width:22px;height:8px;border-radius:5px;background:#e6d5b5}
+.dots10 i.on{background:var(--pink)} .dots10 i.done{background:var(--ok)}
+.tcard .qt{font-size:clamp(21px,3.4vw,27px);font-weight:800;line-height:1.5;min-height:3em;margin:0 0 16px}
+.emo5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.emo5 button{min-height:96px;border-radius:20px;background:#fff;border:3px solid #eadcc3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px;transition:transform .12s}
+.emo5 button .em{font-size:40px;line-height:1}
+.emo5 button small{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.2}
+.emo5 button.on{border-color:var(--pink);background:#ffe8f1;transform:scale(1.08);box-shadow:0 6px 0 var(--pink)}
+.tcard .tnav{display:flex;justify-content:space-between;margin-top:12px}
+
+/* ---------- finale ---------- */
+.friends{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.friends button{min-height:64px;padding:6px 14px 6px 6px;border-radius:32px;background:#fff;border:3px solid #e6d5b5;display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
+.friends button.on{border-color:var(--pink);background:#ffe8f1;box-shadow:0 3px 0 var(--pink)}
+.sumGrid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.sumCard{width:150px;background:var(--cream);border-radius:20px;padding:12px 8px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.25);font-weight:800}
+.sumCard .ava{width:64px;height:64px;font-size:38px;margin-bottom:6px}
+.sumCard small{display:block;color:var(--muted);font-weight:700}
+
+/* ---------- overlay / modal ---------- */
+#layer:empty{display:none}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(15,8,35,.66);display:flex;align-items:center;justify-content:center;padding:16px;animation:fade .2s}
+.md{background:var(--cream);border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.5);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;animation:rise .28s cubic-bezier(.3,.8,.3,1.2)}
+.md.wide{max-width:1000px}
+.md .mh{flex:none;display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #eadcc3}
+.md .mh h2{margin:0;font-size:20px;flex:1}
+.md .mb{flex:1;min-height:0;overflow:auto;padding:14px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.md .mf{flex:none;display:flex;gap:10px;justify-content:flex-end;padding:12px 16px;border-top:1px solid #eadcc3;flex-wrap:wrap}
+.x{width:48px;height:48px;flex:none;border-radius:14px;background:#efe3cb;font-size:20px;font-weight:900}
+.btn{min-height:48px;padding:0 18px;border-radius:14px;font-weight:800;font-size:16px;background:#2f6f5e;color:#fff;box-shadow:0 3px 0 #1d4a3e}
+.btn.g{background:#efe3cb;color:var(--ink);box-shadow:0 3px 0 #cdb58c}
+.btn.w{background:#c0392b;box-shadow:0 3px 0 #7d2219}
+.btn.y{background:var(--gold);color:#3a2a10;box-shadow:0 3px 0 #b88a1c}
+.btn.sm{min-height:44px;font-size:14.5px;padding:0 12px}
+.btn.on{background:var(--bg2);color:#fff;box-shadow:0 3px 0 #2b1d63}
+.zc{width:min(600px,92vw);max-height:86vh;max-height:86dvh;border-radius:24px;background:var(--cream);border:10px solid var(--cc);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:rise .3s}
+.zc .hd b{display:block;font-size:28px;letter-spacing:0}
+.zc .bd{flex:1;overflow:auto;padding:18px 22px;font-size:24px;line-height:1.6}
+.zc .mon{height:150px;display:flex;justify-content:center;padding-top:8px}
+.zc .mon svg{height:100%;width:auto}
+.dex{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.dm{position:relative;border-radius:16px;background:#fff;padding:8px 6px;text-align:center;border:3px solid #e6d5b5;font-size:13px;line-height:1.3}
+.dm svg{width:100%;max-width:100px;height:auto;display:block;margin:0 auto 4px}
+.dm b{display:block;font-size:13.5px}
+.dm.locked svg{filter:brightness(0) opacity(.18)}
+.dm.locked{color:#b2a084}
+.dm .by{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin-top:6px;min-height:28px}
+.dm .by .ava{width:28px;height:28px;font-size:17px}
+.dm.got{border-color:var(--M);box-shadow:0 0 0 3px rgba(232,131,58,.25)}
+.fly{position:fixed;z-index:90;pointer-events:none;transition:transform .85s cubic-bezier(.5,-0.3,.6,1),opacity .85s ease-in}
+.fly svg{width:100%;height:100%}
+
+/* victory */
+.vic{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:radial-gradient(circle,rgba(90,50,140,.94),rgba(20,10,40,.97));color:#fff;text-align:center;overflow:auto;animation:fade .3s}
+.vic .in{max-width:720px;padding:24px 18px;position:relative;z-index:2}
+.vic .trophy{font-size:100px;line-height:1;animation:monpop 1s cubic-bezier(.2,1.7,.4,1)}
+.vic h1{font-size:clamp(30px,6vw,44px);margin:8px 0 4px;color:var(--gold)}
+.vic .oath{font-size:clamp(22px,4.4vw,32px);font-weight:900;line-height:1.5;margin:16px 0 20px;padding:18px 22px;border-radius:20px;background:rgba(255,255,255,.1);border:3px solid rgba(242,193,78,.7);animation:glow 2s infinite}
+.conf{position:absolute;top:-24px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards;z-index:1}
+
+/* facilitator */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;flex:none}
+.tab{min-height:46px;padding:0 16px;border-radius:12px;background:#efe3cb;color:var(--ink);font-weight:800;font-size:15px}
+.tab.on{background:#2f6f5e;color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 12px;border-radius:22px;background:#fff;border:2px solid #e0cfae;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.chip.on{border-color:#2f6f5e;background:#e3f2ec;box-shadow:0 2px 0 #2f6f5e}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid #eadcc3;padding:6px 6px;text-align:left;vertical-align:top}
+th{background:#f6ecd8}
+.c{text-align:center}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.key{background:#fff7e6;border-left:4px solid var(--gold);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.5}
+.key ul{margin:4px 0 0;padding-left:18px}
+.seg{display:inline-flex;border-radius:10px;overflow:hidden;border:2px solid #cdb58c}
+.seg button{width:44px;height:44px;font-weight:800;background:#fff;border-right:1px solid #e6d5b5}
+.seg button:last-child{border-right:0}
+.seg button.on{background:#2f6f5e;color:#fff}
+.sc{border:1px solid #eadcc3;border-radius:14px;padding:10px 12px;margin:10px 0;background:#fff}
+.sr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;padding:6px 0;border-top:1px dashed #eadcc3}
+.ans{white-space:pre-wrap;background:#f7f2e7;border-radius:8px;padding:6px 8px;margin:4px 0;font-size:14px;-webkit-user-select:text;user-select:text}
+.ans.e{color:#b2a084;font-style:italic}
+.badge{background:#2f6f5e;color:#fff;border-radius:20px;padding:2px 10px;font-weight:800;font-size:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.md input[type=text],.md input[type=password],.md textarea{width:100%;border:2px solid #dccaa8;border-radius:12px;padding:9px 12px;background:#fff;outline:none;min-height:48px}
+.md textarea{min-height:60px}
+.swt{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #e6d5b5;border-radius:14px;padding:10px 12px;font-weight:800;width:100%;text-align:left;min-height:56px}
+.swt i{width:52px;height:30px;border-radius:16px;background:#ccc;position:relative;flex:none;transition:.2s}
+.swt i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.swt.on i{background:var(--ok)} .swt.on i:after{left:25px}
+details summary{cursor:pointer;min-height:32px}
+
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:rgba(20,10,40,.92);color:#fff;padding:12px 20px;border-radius:16px;font-weight:700;opacity:0;transition:.25s;z-index:99;pointer-events:none;max-width:88vw;text-align:center;font-size:16px}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@keyframes pulse{50%{opacity:.55}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{transform:translateY(30px) scale(.96);opacity:0}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes float{50%{transform:translateY(-10px) rotate(-2deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(0)}}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(242,193,78,.9),0 0 34px rgba(242,193,78,.9)}}
+@keyframes glow2{50%{box-shadow:0 6px 0 #8c2414,0 0 24px rgba(255,160,120,.95)}}
+@keyframes monpop{0%{transform:scale(0) rotate(-20deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes shake{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(7px)}30%,50%,70%{transform:translateX(-12px) rotate(-3deg)}40%,60%{transform:translateX(12px) rotate(3deg)}}
+@keyframes explode{0%{transform:scale(1)}25%{transform:scale(1.2) rotate(6deg);filter:brightness(2)}55%{transform:scale(.9) rotate(-8deg)}100%{transform:scale(2.2) rotate(25deg);opacity:0;filter:brightness(3) blur(4px)}}
+@keyframes dmgUp{0%{transform:translate(-50%,0) scale(.6);opacity:0}20%{transform:translate(-50%,-20px) scale(1.3);opacity:1}100%{transform:translate(-50%,-110px) scale(1);opacity:0}}
+@keyframes sparkOut{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-10deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes gulp{30%{transform:scale(1.45) rotate(-10deg)}60%{transform:scale(.9)}}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
+
+/* =====================================================================
+   RESPONSIVE · html.lay-L ≥1024×560 (PC/โน้ตบุ๊ค/iPad แนวนอน) · lay-M 768–1023 (iPad แนวตั้ง) · lay-S <768 / จอเตี้ย (มือถือ)
+   ===================================================================== */
+.lay-L .wiz.duo{grid-template-columns:minmax(300px,400px) minmax(0,1fr)}
+.lay-L .wiz.duo .mini{position:sticky;top:84px}
+.lay-L .main{padding-top:22px}
+.lay-M .cw.big3{width:min(560px,80vw);height:clamp(380px,40vh,540px)}
+.lay-S .top{gap:6px;padding-left:8px;padding-right:8px}
+.lay-S .logo{display:none}
+.lay-S .rchip{font-size:13px;padding:5px 9px}
+.lay-S .rchip b{font-size:15px}
+.lay-S .ibtn{width:44px;height:44px;font-size:20px}
+.lay-S .clock{height:44px;font-size:15px;padding:0 8px}
+.lay-S .main{padding:12px 10px 28px;gap:12px}
+.lay-S .wrap{gap:12px}
+.lay-S .panel{padding:14px 12px 16px;border-radius:20px}
+.lay-S .routes{grid-template-columns:repeat(5,1fr)}
+.lay-S .routes .rnd{grid-column:1/-1;min-height:58px}
+.lay-S .modes,.lay-S .plist,.lay-S .g2{grid-template-columns:1fr}
+.lay-S .mode{min-height:96px;flex-direction:row;text-align:left;gap:12px;justify-content:flex-start}
+.lay-S .mode .tx{display:flex;flex-direction:column}
+.lay-S .big{font-size:20px;min-height:62px}
+.lay-S .qbox{padding:16px 14px;border-radius:22px}
+.lay-S .emo5{gap:5px}
+.lay-S .emo5 button{min-height:84px;border-radius:16px}
+.lay-S .emo5 button .em{font-size:32px}
+.lay-S .emo5 button small{font-size:11px}
+.lay-S .tcard{padding:16px 12px}
+.lay-S .ab{width:calc(50% - 6px);min-height:104px}
+.lay-S .dex{grid-template-columns:repeat(3,1fr);gap:8px}
+.lay-S .ov{padding:0}
+.lay-S .ov>.md{max-width:none !important;width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0}
+.lay-S .ov>.md .mh{padding-top:calc(10px + env(safe-area-inset-top))}
+.lay-S .ov>.md.pop{height:auto;max-height:92dvh;border-radius:24px;width:calc(100% - 24px)}
+.lay-S .ov:has(.md.pop){padding:12px}
+.lay-S .md .mf .btn{flex:1 1 auto}
+.lay-S .pass{padding:24px 16px 20px}
+.lay-S .pass .bigAva{width:110px;height:110px;font-size:66px}
+.lay-S .steps span{padding:5px 9px;font-size:13px}
+.lay-S .cw.big3{height:clamp(300px,52vh,480px)}
+@media (max-height:500px){
+  .lay-S .top{position:relative}
+  .lay-S .cw.big3,.lay-S .cw.mid3{height:min(78vh,340px);min-height:240px;width:min(600px,92vw)}
+  .lay-S .bossWrap{width:min(200px,40vw)}
+  .lay-S .pass .bigAva{width:80px;height:80px;font-size:48px}
+}
+@media (min-width:1400px) and (min-height:850px){
+  .lay-L .wrap{max-width:860px}
+  .lay-L .wrap.wide{max-width:1240px}
+  .lay-L .cw.big3{width:520px;height:620px}
+  .lay-L .bossWrap{width:360px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+<div id="toast"></div>
+<script src="./data.js"></script>
+<script>
+(function(){
+'use strict';
+var G = window.GAME_DATA, A = window.SVG_ASSETS;
+var app = document.getElementById('app'), layer = document.getElementById('layer');
+
+/* ================= constants ================= */
+var KEY = 'egoMirror.web.v1';          /* ข้อมูลเกม + ข้อมูลวิจัย (ใช้ key เดิม ย้ายข้อมูลรุ่นก่อนให้อัตโนมัติ) */
+var PREF = 'egoMirror.prefs.v1';       /* การตั้งค่าเสียงของเครื่อง */
+var PASS = '1234';
+var PC = ['#e0605a','#e9a21f','#4f9d63','#3f82c9','#9a62c8'];
+var AVATARS = ['🐱','🐶','🐼','🦊','🐰','🐻','🐨','🐯','🦁','🐸','🐵','🐧','🦄','🐙','🦖','🐝','🦋','🐢','🐬','🦉'];
+var FEELS = ['😠 โกรธ','😢 เสียใจ','😳 อาย','😰 กังวล','😤 หงุดหงิด','🥺 น้อยใจ','😐 เฉย ๆ','🤔 งง ๆ'];
+var EMO = {1:'😣',2:'🙁',3:'😐',4:'🙂',5:'🤩'};
+var CAT_EMO = {'เพื่อน':'🤝','การเรียน':'📚','คุณค่า':'💎','ออนไลน์':'📱','ครอบครัว':'🏠'};
+var TYPES = {S:{en:'SCENARIO', th:'การ์ดเหตุการณ์'}, M:{en:'MIND TRAP', th:'กับดักความคิด'}, C:{en:'MIRROR CHALLENGE', th:'ภารกิจกระจก'}};
+var SCORE_ITEMS = [{k:'q1',label:'ข้อ 1',max:1},{k:'q2',label:'ข้อ 2',max:1},{k:'q3',label:'ข้อ 3',max:1},{k:'q4',label:'ข้อ 4',max:2},{k:'q5',label:'ข้อ 5',max:1}];
+var SLOTS = (G.bossBoard && G.bossBoard.powerSlots) || 20;
+var OATH = (G.bossBoard && G.bossBoard.oath) || '“คำวิจารณ์ไม่ใช่ตัวฉัน ฉันเลือกได้ว่าจะตอบอย่างไร”';
+var ROUND_SEC = ((G.meta && G.meta.minutesPerRound) || 6) * 60;
+var SCALE = G.prePostTest.scale.slice().sort(function(a,b){ return a.score - b.score; });
+
+/* ===== v5 ระบบสุ่ม (Randomization) · ชุด S→M→C ยังผูกกันตายตัวเสมอ สุ่มแค่ "ชุด" "ลำดับ" และ "ลูกเล่น" ===== */
+var HIST = 'egoMirror.history.v1';     /* ประวัติชุดที่เคยเล่นในโหมดเล่นสนุก (ของเครื่องนี้ ไม่ถูกล้างตอนรีเซ็ตกลุ่ม) */
+var CATS = ['เพื่อน','การเรียน','คุณค่า','ออนไลน์','ครอบครัว'];
+/* บอส 5 ร่าง ↔ Mind Trap กลุ่ม A–E (M01–05, M06–10, M11–15, M16–20, M21–25 ตามสเปก) */
+var BOSSES = [
+  {name:'บอสกลัวเสียหน้า', emo:'😳', group:'A', groupName:'การปกป้องตนเอง', crown:'#ff8fc1', body:'#7a4bb0', aura:'rgba(255,143,193,.6)',
+   line:'“ห้ามใครเห็นว่าฉันพลาดเด็ดขาด!”', tip:'กล้ายอมรับว่าพลาดได้ ไม่ต้องปกป้องตัวเองตลอดเวลา'},
+  {name:'บอสขี้อิจฉา', emo:'💚', group:'B', groupName:'การเปรียบเทียบและอิจฉาริษยา', crown:'#7ee081', body:'#2e7d4f', aura:'rgba(126,224,129,.6)',
+   line:'“ทำไมคนอื่นได้ดีกว่าฉันล่ะ!”', tip:'ชื่นชมเพื่อนได้จากใจ และเทียบกับตัวเองเมื่อวาน'},
+  {name:'บอสจอมบงการ', emo:'🎮', group:'C', groupName:'การนำเสนอตนเองและความหยิ่ง', crown:'#c39bff', body:'#4a2a85', aura:'rgba(195,155,255,.6)',
+   line:'“ทุกอย่างต้องเป็นแบบที่ฉันคิด!”', tip:'เปิดใจฟังเพื่อน และให้คนอื่นได้ลองทำบ้าง'},
+  {name:'บอสหิวแสง', emo:'✨', group:'D', groupName:'การเรียกร้องการยอมรับ', crown:'#ffe45c', body:'#c27a10', aura:'rgba(255,228,92,.65)',
+   line:'“มองฉันสิ! ชมฉันสิ! กดไลก์ฉันสิ!”', tip:'เห็นคุณค่าตัวเองได้ แม้ไม่มีใครชมหรือกดไลก์'},
+  {name:'บอสหัวร้อน', emo:'🔥', group:'E', groupName:'การเห็นแก่ตัวและการลงโทษตนเอง', crown:'#ff5a3c', body:'#a8281c', aura:'rgba(255,110,60,.65)',
+   line:'“ฉันต้องได้ก่อน! พลาดนิดเดียวก็โมโหตัวเอง!”', tip:'คิดถึงใจคนอื่น และใจดีกับตัวเองเวลาพลาด'}
+];
+var EVENTS = {
+  double:{emo:'⚡', name:'การ์ดพลังคูณสอง', color:'#d68f0a', desc:'รอบนี้ทุกคนที่เขียนวิธีใหม่ (ข้อ 4–5) ครบ โจมตีบอสแรงขึ้น +1 ช่องพิเศษ!'},
+  guess:{emo:'🕵️', name:'การ์ดทายใจปริศนา', color:'#3f82c9', desc:'นี่คือ “วิธีรับมือใหม่” ของเพื่อน 1 คนในวง ทายซิว่าเป็นของใคร?'},
+  praise:{emo:'💐', name:'การ์ดส่งต่อพลังบวก', color:'#e5487f', desc:'ทุกคนผลัดกันชมข้อดีของเพื่อนคนนี้ คนละ 1 ประโยคสั้น ๆ'},
+  shield:{emo:'🛡️', name:'การ์ดโล่ป้องกันอีโก้', color:'#1f9e94', desc:'กระจกวิเศษส่งคำใบ้มาให้! กดดูคำใบ้ แล้วใครอยากเติมหรือแก้ท่าไม้ตายก็ทำได้เลย'}
+};
+/* น้ำหนักโอกาสออกของการ์ดอีเวนต์ แต่ละรอบไม่เท่ากัน + การ์ดที่เพิ่งออกรอบก่อนจะออกยากขึ้น */
+var EVENT_W = [
+  {double:3, guess:2, praise:3, shield:3},
+  {double:3, guess:3, praise:2, shield:2},
+  {double:2, guess:3, praise:3, shield:2},
+  {double:3, guess:2, praise:2, shield:3},
+  {double:4, guess:2, praise:3, shield:1}
+];
+var PRAISE_STARTERS = ['ฉันชอบที่เธอ…','เธอเก่งเรื่อง…','ขอบคุณที่เธอ…','เธอทำให้ฉัน…'];
+
+/* ฟิลด์คำตอบ (key เดิมทุกตัว → CSV คอลัมน์เดิม) */
+var FIELDS = {
+  feel:'ส่วนที่ 1 ฉันรู้สึกว่า…', ifMe:'ส่วนที่ 1 ถ้าเป็นฉัน ฉันจะ…',
+  q1:'ข้อ 1 ตอนเจอเรื่องนี้ ในหัวฉันคิดว่า…', q2real:'ข้อ 2 เรื่องจริงคือ…', q2think:'ข้อ 2 ที่ฉันคิดเองคือ…',
+  q3:'ข้อ 3 ถ้าฉันทำตามความคิดข้อ 1 จะเกิดอะไรขึ้น…', q4:'ข้อ 4 วิธีใหม่ที่ฉันจะทำหรือพูด', q5:'ข้อ 5 ฉันเลือกวิธีนี้ เพราะ…',
+  discover:'ส่วนที่ 4 รอบนี้ฉันค้นพบเกี่ยวกับตัวเองว่า…'
+};
+var SEC_FIELDS = {p1:['feel','ifMe'], think:['q1','q2real','q2think','q3'], create:['q4','q5'], p4:['discover']};
+
+/* ขั้นตอนนำทางทีละสเต็ปในแต่ละรอบ (ภาษาเด็ก → ข้อวิจัยเดิม) */
+var STEPS = [
+  {id:'choose', sec:'p1', card:'S', phase:'CHOOSE', tag:'CHOOSE · ความรู้สึกแรก', paper:'ส่วนที่ 1',
+   q:'เจอแบบนี้ แวบแรกในใจคิดหรืออยากทำอะไร?', hint:'ตอบตามจริงเลย ไม่มีถูกไม่มีผิด และไม่มีคะแนน 😊',
+   f:[{k:'feel', label:'💓 ใจฉันรู้สึก…', feels:true, ph:'เช่น หงุดหงิด เพราะ…'},{k:'ifMe', label:'🏃 ถ้าเป็นฉัน ฉันอยากจะ…', ph:'แวบแรกอยากพูดหรือทำอะไร'}]},
+  {id:'mflip', flip:'M', phase:'THINK'},
+  {id:'q1', sec:'think', card:'M', phase:'THINK', tag:'THINK · ข้อ 1', paper:'ข้อ 1',
+   q:'🧠 ตอนเจอเรื่องนี้ เสียงในหัวกระซิบว่าอะไร?', hint:'ลองฟังเสียงเล็ก ๆ ในหัวดู มันบอกเราว่ายังไง',
+   f:[{k:'q1', label:'ในหัวฉันคิดว่า…', ph:'เช่น “เขาต้องไม่ชอบเราแน่ ๆ”'}]},
+  {id:'q2', sec:'think', card:'M', phase:'THINK', tag:'THINK · ข้อ 2', paper:'ข้อ 2',
+   q:'🔍 แยกให้ออก! อะไรคือเรื่องจริง อะไรที่เราคิดไปเอง?', hint:'เรื่องจริง = สิ่งที่เห็นหรือได้ยินจริง ๆ · คิดไปเอง = สิ่งที่เราเดาเอา',
+   f:[{k:'q2real', label:'👀 เรื่องจริงที่เกิดขึ้นคือ…'},{k:'q2think', label:'💭 ส่วนที่ฉันคิดไปเองคือ…'}]},
+  {id:'q3', sec:'think', card:'M', phase:'THINK', tag:'THINK · ข้อ 3', paper:'ข้อ 3',
+   q:'🔮 ถ้าทำตามเสียงในหัวเลย จะเกิดอะไรขึ้นต่อ?', hint:'ลองนึกภาพต่อไปอีกนิด ใครจะรู้สึกยังไงบ้าง',
+   f:[{k:'q3', label:'ถ้าฉันทำตามความคิดนั้น จะ…'}]},
+  {id:'catch', sec:null, phase:'THINK'},
+  {id:'cflip', flip:'C', phase:'CREATE'},
+  {id:'q4', sec:'create', card:'C', phase:'CREATE', tag:'CREATE · ข้อ 4 · ท่าไม้ตาย', paper:'ข้อ 4',
+   q:'💥 ปล่อยท่าไม้ตาย! รอบนี้จะรับมือยังไงให้เท่และไม่ทำร้ายใคร?', hint:'บอกให้ชัด ๆ ว่าจะ ทำอะไร · พูดอะไร · กับใคร',
+   f:[{k:'q4', label:'วิธีใหม่ของฉันคือ…', ph:'ฉันจะพูดกับ… ว่า “…”'}]},
+  {id:'q5', sec:'create', card:'C', phase:'CREATE', tag:'CREATE · ข้อ 5', paper:'ข้อ 5',
+   q:'💡 ทำไมถึงเลือกวิธีนี้?', hint:'วิธีนี้ดีกับเราและคนอื่นยังไง',
+   f:[{k:'q5', label:'ฉันเลือกวิธีนี้ เพราะ…'}]},
+  {id:'discover', sec:'p4', card:'S', phase:'ปิดรอบ', tag:'ปิดรอบ · สิ่งที่ค้นพบ', paper:'ส่วนที่ 4',
+   q:'✨ รอบนี้ค้นพบอะไรเกี่ยวกับตัวเองบ้าง?', hint:'สั้น ๆ ก็ได้ หรือข้ามก็ได้นะ',
+   f:[{k:'discover', label:'รอบนี้ฉันค้นพบว่าตัวเอง…'}]},
+  {id:'done', phase:'ปิดรอบ'}
+];
+var PHASE_PILLS = [['CHOOSE','S'],['THINK','M'],['CREATE','C'],['ปิดรอบ','']];
+
+/* ================= layout (responsive) ================= */
+var LAY = null;
+function calcLayout(){
+  var w = window.innerWidth || document.documentElement.clientWidth, h = window.innerHeight || document.documentElement.clientHeight;
+  if(w >= 1024 && h >= 560) return 'L';   /* PC / โน้ตบุ๊ค / iPad แนวนอน */
+  if(w >= 768 && h >= 560) return 'M';    /* iPad แนวตั้ง */
+  return 'S';                             /* มือถือ (แนวตั้ง/แนวนอน) */
+}
+function applyLayout(){
+  var l = calcLayout(); if(l === LAY) return false;
+  var de = document.documentElement; de.classList.remove('lay-L','lay-M','lay-S'); de.classList.add('lay-' + l);
+  LAY = l; return true;
+}
+applyLayout();
+function typingInApp(){ var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
+var rzT = null;
+function onResize(){ clearTimeout(rzT); rzT = setTimeout(function(){ if(typingInApp()) return; if(applyLayout()) render(); }, 150); }
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', onResize);
+document.addEventListener('focusout', function(){ setTimeout(onResize, 60); });
+
+/* ================= state ================= */
+function fresh(){
+  return {v:2, screen:'setup', group:'', players:['','','','',''], avatars:['🐱','🐶','🐼','🦊','🐰'], route:'A', mode:'digital',
+    pre:{}, post:{}, round:0, step:'reveal', turn:{p:0,k:0,curtain:true}, tq:{p:0,q:0,curtain:true},
+    fin:{stage:'intro', p:0, part:'thanks', q:0, curtain:true},
+    flips:{}, answers:{}, done:{}, boss:{filled:0, hits:{}, oathShown:false},
+    dex:{}, thanks:{}, reflect:{}, scores:{}, obs:{}, obsNote:{},
+    timerOn:false, timer:{remaining:ROUND_SEC, running:false, endsAt:0}, createdAt:new Date().toISOString(),
+    playMode:'fun', funSets:null, fx:true, order:{}, events:{}};
+}
+function upgrade(o){ /* เติมฟิลด์ v5 ให้ข้อมูลเก่า (ข้อมูลวิจัยเดิมไม่เปลี่ยน) */
+  if(o.playMode !== 'fun' && o.playMode !== 'research') o.playMode = 'research';
+  if(o.fx == null) o.fx = true;
+  if(!o.order || typeof o.order !== 'object') o.order = {};
+  if(!o.events || typeof o.events !== 'object') o.events = {};
+  if(!o.boss) o.boss = {filled:0, hits:{}, oathShown:false};
+  if(o.boss.type === undefined) o.boss.type = null;
+  if(o.turn && o.turn.i == null) o.turn.i = o.turn.p || 0;   /* รุ่นก่อนเล่นเรียง 1→5 ตำแหน่งในลำดับ = เลขผู้เล่น */
+  return o;
+}
+function migrate(o){
+  if(!o || typeof o !== 'object') return fresh();
+  if(o.v === 2) return upgrade(o);
+  if(o.v === 1){ /* ข้อมูลจาก index.html รุ่นก่อน: เก็บข้อมูลวิจัยไว้ครบ */
+    var f = fresh();
+    ['group','route','mode','pre','post','round','flips','answers','done','boss','dex','thanks','reflect','scores','obs','obsNote','createdAt'].forEach(function(k){ if(o[k] != null) f[k] = o[k]; });
+    f.players = (o.players || []).slice(0,5); while(f.players.length < 5) f.players.push('');
+    f.screen = ({pretest:'pretest', table:'table', finale:'finale'})[o.screen] || 'setup';
+    if(f.screen === 'finale') f.fin.stage = 'intro';
+    if(!f.boss.hits) f.boss.hits = {};
+    f.playMode = 'research';
+    return upgrade(f);
+  }
+  return fresh();
+}
+var S;
+try{ S = migrate(JSON.parse(localStorage.getItem(KEY))); }catch(e){ S = fresh(); }
+S.turn.curtain = true; S.tq.curtain = true; S.fin.curtain = true;
+if(S.timer.running){ S.timer.remaining = Math.max(0, Math.ceil((S.timer.endsAt - Date.now())/1000)); S.timer.running = false; }
+if(S.fx && S.boss.type == null && (S.screen === 'table' || S.screen === 'encounter' || S.screen === 'finale')) S.boss.type = Math.floor(Math.random() * 5);
+if(S.step === 'order') S.step = 'reveal';   /* เปิดแอปใหม่กลางวงล้อ: กลับไปหน้าการ์ดเหตุการณ์ (ลำดับที่สุ่มไว้ยังอยู่) */
+var P; try{ P = JSON.parse(localStorage.getItem(PREF)) || {}; }catch(e){ P = {}; }
+var saveT = null;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('บันทึกลงเครื่องไม่สำเร็จ'); } }
+function saveSoon(){ clearTimeout(saveT); saveT = setTimeout(save, 250); }
+function savePref(){ try{ localStorage.setItem(PREF, JSON.stringify(P)); }catch(e){} }
+
+var ui = {facOK:false, facTab:'prompts', facRound:null, pending:null, justFlip:null, flipped:{}, lock:false, lastKey:'', spinning:false, wheelAnim:false, wheelTok:0, bossAnim:false};
+
+/* ================= helpers ================= */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function N(){ return S.players.length; }
+function PLS(){ var a = []; for(var i=0;i<N();i++) a.push(i); return a; }
+function pname(i){ var n = (S.players[i]||'').trim(); return n || ('ผู้เล่น ' + (i+1)); }
+function avaOf(i){ return S.avatars[i] || AVATARS[i]; }
+function ava(i, cls){ return '<span class="ava' + (cls ? ' ' + cls : '') + '" style="--pc:' + PC[i] + '">' + avaOf(i) + '</span>'; }
+function route(){ return G.routes[S.route]; }
+function rnd(n){ return Math.floor(Math.random() * n); }
+function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j = rnd(i+1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function validFun(){ return Array.isArray(S.funSets) && S.funSets.length === 5 && S.funSets.every(function(id){ return !!setById(id); }); }
+function isFun(){ return S.playMode === 'fun' && validFun(); }
+function routeLabel(){ return isFun() ? '🎲 สุ่ม' : 'ด่าน ' + S.route; }
+function routeCode(){ return isFun() ? 'FUN' : S.route; }
+function roundInfo(r){
+  if(isFun()){ var s = setById(S.funSets[r]); return {round:r+1, category:s.category, set:s.id, label:'ชุด ' + s.id}; }
+  return route().rounds[r];
+}
+/* ----- ประวัติชุดที่เล่นแล้ว (โหมดเล่นสนุก) ----- */
+function hist(){ try{ var h = JSON.parse(localStorage.getItem(HIST)); if(h && Array.isArray(h.played)) return h; }catch(e){} return {played:[]}; }
+function saveHist(h){ try{ localStorage.setItem(HIST, JSON.stringify(h)); }catch(e){} }
+function drawFun(){ /* สุ่มหมวดละ 1 ชุดจากชุดที่ยังไม่เคยเล่น แล้วสลับลำดับรอบ */
+  var h = hist(), wrapped = false;
+  if(h.played.length >= G.sets.length){ h.played = []; saveHist(h); wrapped = true; }
+  var picks = CATS.map(function(c){
+    var all = G.sets.filter(function(s){ return s.category === c; });
+    var left = all.filter(function(s){ return h.played.indexOf(s.id) < 0; });
+    var pool = left.length ? left : all;
+    return pool[rnd(pool.length)].id;
+  });
+  S.funSets = shuffle(picks);
+  return wrapped;
+}
+function recordFun(){ if(!isFun()) return; var h = hist(); S.funSets.forEach(function(id){ if(h.played.indexOf(id) < 0) h.played.push(id); }); saveHist(h); }
+function ensureFun(){ if(S.playMode === 'fun' && !validFun()){ drawFun(); save(); } }
+/* ----- บอสสุ่ม ----- */
+function groupOf(code){ var n = parseInt(String(code).replace(/\D/g,''), 10); return 'ABCDE'.charAt(Math.max(0, Math.min(4, Math.floor((n-1)/5)))); }
+function bossP(){ return (S.fx && S.boss && S.boss.type != null) ? BOSSES[S.boss.type] : null; }
+function rollBoss(){ S.boss.type = rnd(BOSSES.length); }
+function isWeak(r){ var b = bossP(); return !!(b && groupOf(monsterOf(r)) === b.group); }
+function bossSvg(idx){
+  var b = idx != null ? BOSSES[idx] : bossP(), svg = A.boss;
+  if(!b) return svg;
+  return svg.replace('fill="#f2b134"', 'fill="' + b.crown + '"').replace('fill="#3d5a98"', 'fill="' + b.body + '"');
+}
+/* ----- ลำดับผู้เล่นรายรอบ ----- */
+function ord(r){ var o = S.order[r == null ? S.round : r]; return (Array.isArray(o) && o.length === N()) ? o : PLS(); }
+function rollOrder(r){ var o = shuffle(PLS()); if(N() > 1 && S.order[r - 1] && S.order[r - 1][0] === o[0]){ o = shuffle(PLS()); } S.order[r] = o; return o; }
+/* ----- การ์ดอีเวนต์ ----- */
+function evOf(r){ return S.fx ? (S.events[r == null ? S.round : r] || null) : null; }
+function evType(r){ var e = evOf(r); return e ? e.type : ''; }
+function drawEvent(r){
+  var w = {}, base = EVENT_W[r] || EVENT_W[0], k;
+  for(k in base) w[k] = base[k];
+  var prev = S.events[r - 1]; if(prev && w[prev.type]) w[prev.type] *= 0.3;
+  var withQ4 = PLS().filter(function(p){ return filled(((S.answers[r]||{})[p]||{}).q4); });
+  if(N() < 2){ delete w.guess; delete w.praise; }
+  if(S.mode !== 'paper' && withQ4.length === 0) delete w.guess;
+  var tot = 0; for(k in w) tot += w[k];
+  var x = Math.random() * tot, type = 'double';
+  for(k in w){ x -= w[k]; if(x <= 0){ type = k; break; } }
+  var ev = {type:type, open:false};
+  if(type === 'guess' && S.mode !== 'paper') ev.p = withQ4[rnd(withQ4.length)];
+  if(type === 'praise') ev.p = rnd(N());
+  S.events[r] = ev; return ev;
+}
+function setById(id){ for(var i=0;i<G.sets.length;i++) if(G.sets[i].id === id) return G.sets[i]; return null; }
+function setOf(r){ return setById(roundInfo(r).set); }
+function obj(root,k){ if(!root[k] || typeof root[k] !== 'object') root[k] = {}; return root[k]; }
+function ans(r,p){ return obj(obj(S.answers, r), p); }
+function filled(v){ return v != null && String(v).trim() !== ''; }
+function fmt(sec){ sec = Math.max(0, sec|0); var m = Math.floor(sec/60), s = sec%60; return m + ':' + (s<10?'0':'') + s; }
+function flips(r){ return obj(S.flips, r == null ? S.round : r); }
+function isDone(r,p,sec){
+  if(S.mode === 'paper') return !!(((S.done[r]||{})[p]||{})[sec]);
+  var a = (S.answers[r]||{})[p]||{};
+  return SEC_FIELDS[sec].every(function(k){ return filled(a[k]); });
+}
+function canAttack(r,p){ return isDone(r,p,'create'); }
+function monsterOf(r){ return setOf(r).mindTrap.code; }
+function monsterName(code){ for(var i=0;i<G.sets.length;i++) if(G.sets[i].mindTrap.code === code) return G.sets[i].mindTrap.name; return code; }
+function caught(p,code){ return !!((S.dex[p]||{})[code]); }
+function hit(r,p){ return !!(((S.boss.hits||{})[r]||{})[p]); }
+function dmg(){ return Math.ceil(5 / Math.max(1, N())); }   /* 5 คน = 1 ช่อง/คน · เล่นน้อยคนพลังโจมตีแรงขึ้น บอสจึงล้มได้เสมอ */
+function dmgFor(r){ var d = dmg(); if(isWeak(r)) d *= 2; if(evType(r) === 'double') d += 1; return d; }   /* ตรงจุดอ่อนบอส ×2 (5 คน = 2 ช่อง) · การ์ดพลังคูณสอง +1 */
+function bossHP(){ return Math.max(0, SLOTS - Math.min(S.boss.filled, SLOTS)); }
+function testTotal(kind,p){ var o = (S[kind]||{})[p]||{}, t=0, n=0; for(var k in o){ t += +o[k]; n++; } return {total:t, answered:n}; }
+function roundScore(p,r){ var o = ((S.scores[p]||{})[r])||{}, t=0, n=0; SCORE_ITEMS.forEach(function(it){ if(o[it.k] != null){ t += o[it.k]; n++; } }); return {total:t, n:n}; }
+function totalScore(p){ var t=0, n=0; for(var r=0;r<5;r++){ var x = roundScore(p,r); t += x.total; n += x.n; } return {total:t, n:n}; }
+function band(t){ var b = G.scoring.bands; for(var i=0;i<b.length;i++) if(t >= b[i].min && t <= b[i].max) return b[i].level; return ''; }
+function obsTotal(p){ var o = S.obs[p]||{}, t=0, n=0; for(var k in o){ t += +o[k]; n++; } return {total:t, n:n}; }
+function toast(msg){ var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('show'); }, 2300); }
+
+/* ================= sound (Web Audio API · ไม่ใช้ไฟล์ภายนอก) ================= */
+var actx = null, noiseBuf = null;
+function ac(){
+  try{
+    if(!actx){ var C = window.AudioContext || window.webkitAudioContext; if(!C) return null; actx = new C(); }
+    if(actx.state === 'suspended') actx.resume();
+    return actx;
+  }catch(e){ return null; }
+}
+function noise(ctx){
+  if(noiseBuf) return noiseBuf;
+  var len = Math.floor(ctx.sampleRate * 0.8); noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+  var d = noiseBuf.getChannelData(0); for(var i=0;i<len;i++) d[i] = Math.random()*2-1;
+  return noiseBuf;
+}
+function tone(ctx, freq, t0, dur, vol, type, freqEnd){
+  var o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+  if(freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+}
+function swoosh(ctx, t0, dur, vol, f1, f2, type){
+  var src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = noise(ctx); bp.type = type || 'bandpass'; bp.Q.value = 1.2;
+  bp.frequency.setValueAtTime(f1, t0); bp.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + dur*0.25); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(bp); bp.connect(g); g.connect(ctx.destination); src.start(t0); src.stop(t0 + dur + 0.03);
+}
+function sfx(kind){
+  if(P.muted) return;
+  var ctx = ac(); if(!ctx) return;
+  try{
+    var t = ctx.currentTime + 0.01;
+    if(kind === 'flip'){ swoosh(ctx, t, 0.25, 0.25, 600, 3000); tone(ctx, 520, t + 0.22, 0.12, 0.10, 'triangle', 880); tone(ctx, 1040, t + 0.3, 0.16, 0.06, 'sine'); }
+    else if(kind === 'tap'){ tone(ctx, 880, t, 0.06, 0.06, 'sine', 1320); }
+    else if(kind === 'pick'){ tone(ctx, 660, t, 0.08, 0.08, 'triangle'); tone(ctx, 990, t + 0.07, 0.1, 0.07, 'triangle'); }
+    else if(kind === 'ready'){ tone(ctx, 523, t, 0.12, 0.09, 'triangle'); tone(ctx, 784, t + 0.11, 0.18, 0.09, 'triangle'); }
+    else if(kind === 'pop'){ tone(ctx, 180, t, 0.18, 0.22, 'sine', 900); tone(ctx, 900, t + 0.16, 0.14, 0.08, 'square', 1500); swoosh(ctx, t, 0.1, 0.12, 2000, 600); }
+    else if(kind === 'catch'){ [784,988,1175,1568].forEach(function(f,i){ tone(ctx, f, t + i*0.07, 0.16, 0.08, 'triangle'); }); swoosh(ctx, t + 0.25, 0.35, 0.1, 4000, 300); }
+    else if(kind === 'hit'){ swoosh(ctx, t, 0.14, 0.3, 4000, 700); tone(ctx, 1200, t, 0.1, 0.06, 'sawtooth', 300); tone(ctx, 160, t + 0.08, 0.32, 0.32, 'sine', 50); }
+    else if(kind === 'boom'){ swoosh(ctx, t, 0.9, 0.45, 1800, 60, 'lowpass'); tone(ctx, 90, t, 0.8, 0.35, 'sine', 30); }
+    else if(kind === 'win'){ [523,659,784,1047,0,784,1047,1319].forEach(function(f,i){ if(f) tone(ctx, f, t + i*0.12, 0.34, 0.11, 'triangle'); }); }
+    else if(kind === 'chime'){ tone(ctx, 784, t, 0.5, 0.07, 'sine'); tone(ctx, 1047, t + 0.25, 0.6, 0.06, 'sine'); }
+  }catch(e){}
+}
+
+/* ================= optional timer (เปิดได้ในโหมดผู้ดำเนินเกม) ================= */
+function timerRemaining(){ var t = S.timer; return t.running ? Math.max(0, Math.ceil((t.endsAt - Date.now())/1000)) : t.remaining; }
+function timerToggle(){
+  var t = S.timer;
+  if(t.running){ t.remaining = timerRemaining(); t.running = false; }
+  else { if(t.remaining <= 0) t.remaining = ROUND_SEC; t.endsAt = Date.now() + t.remaining*1000; t.running = true; }
+  save(); updateClock();
+}
+function timerReset(){ S.timer = {remaining:ROUND_SEC, running:false, endsAt:0}; }
+setInterval(function(){
+  if(!S.timerOn || S.screen !== 'table') return;
+  var t = S.timer;
+  if(t.running && timerRemaining() <= 0){ t.running = false; t.remaining = 0; save(); sfx('chime'); toast('⏱ ครบเวลารอบนี้แล้ว ค่อย ๆ ทำต่อได้นะ'); }
+  updateClock();
+}, 500);
+function updateClock(){
+  var el = document.getElementById('clock'); if(!el) return;
+  var rem = timerRemaining();
+  el.textContent = (S.timer.running ? '⏸ ' : '▶ ') + fmt(rem);
+  el.classList.toggle('run', S.timer.running); el.classList.toggle('over', rem <= 0);
+}
+
+/* ================= rendering ================= */
+function topbar(){
+  var h = '<header class="top"><div class="logo">🪞 EGO <span>MIRROR</span></div>';
+  if(S.screen === 'table'){
+    var ri = roundInfo(S.round);
+    h += '<div class="rchip">' + esc(routeLabel()) + ' · รอบ <b>' + (S.round+1) + '</b>/5 <span class="cat">' + (CAT_EMO[ri.category]||'') + ' ' + esc(ri.category) + '</span></div>';
+  } else {
+    var t = {setup:'✨ เตรียมตัวผจญภัย', pretest:'💖 เช็กพลังใจก่อนเริ่ม', encounter:'👑 บอสประจำเกม', finale:'🎊 ภารกิจสุดท้าย'}[S.screen] || '';
+    h += '<div class="rchip">' + t + '</div>';
+  }
+  h += '<div class="sp"></div>';
+  if(S.timerOn && S.screen === 'table') h += '<button class="clock" id="clock" data-act="timer" aria-label="เริ่ม/หยุดเวลา">0:00</button>';
+  if(S.screen !== 'setup') h += '<button class="ibtn" id="bookBtn" data-act="book" aria-label="สมุดจับมอนสเตอร์">📘</button>';
+  h += '<button class="ibtn" data-act="mute" aria-label="เปิด/ปิดเสียง">' + (P.muted ? '🔇' : '🔊') + '</button>';
+  h += '<button class="ibtn" data-act="fac" aria-label="โหมดผู้ดำเนินเกม">🔒</button></header>';
+  return h;
+}
+function stageKey(){
+  return [S.screen, S.round, S.step, S.turn.p, S.turn.k, S.turn.curtain, S.tq.p, S.tq.q, S.tq.curtain, S.fin.stage, S.fin.p, S.fin.part, S.fin.q, S.fin.curtain].join('|');
+}
+function render(){
+  if(S.screen === 'setup') ensureFun();
+  var h = topbar() + '<main class="main">';
+  if(S.screen === 'setup') h += renderSetup();
+  else if(S.screen === 'pretest') h += renderPre();
+  else if(S.screen === 'encounter') h += renderEncounter();
+  else if(S.screen === 'table') h += renderRound();
+  else h += renderFinale();
+  app.innerHTML = h + '</main>';
+  var k = stageKey(); if(k !== ui.lastKey){ ui.lastKey = k; window.scrollTo(0,0); }
+  updateClock();
+  if(ui.justFlip){
+    var el = app.querySelector('.c3[data-l="' + ui.justFlip + '"]'); ui.justFlip = null;
+    if(el){ void el.offsetWidth; requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add('flipped'); }); }); }
+  }
+  if(ui.wheelAnim && S.screen === 'table' && S.step === 'order') runWheel();
+  if(ui.bossAnim && S.screen === 'encounter') runBossRoll();
+}
+
+/* ---------- cards ---------- */
+function cardFront(L, s){
+  if(L === 'S') return '<div class="hd">' + TYPES.S.en + ' · ' + esc(s.scenario.code) + '<b>' + esc(s.scenario.title) + '</b></div><div class="bd">' + esc(s.scenario.text) + '</div>';
+  if(L === 'M') return '<div class="hd">' + TYPES.M.en + ' · ' + esc(s.mindTrap.code) + '<b>👾 ' + esc(s.mindTrap.name) + '</b></div><div class="mon">' + (A.monsters[s.mindTrap.code]||'') + '</div><div class="bd">' + esc(s.mindTrap.question) + '</div>';
+  return '<div class="hd">' + TYPES.C.en + ' · ' + esc(s.mirrorChallenge.code) + '<b>🪞 ' + esc(s.mirrorChallenge.name) + '</b></div><div class="bd">' + esc(s.mirrorChallenge.instruction) + '</div>';
+}
+function card3d(L, up, size){
+  var s = setOf(S.round), anim = ui.justFlip === L;
+  return '<div class="cw ' + size + '"><div class="c3' + (up && !anim ? ' flipped' : '') + '" data-l="' + L + '" data-act="' + (up ? 'zoom' : 'flipCard') + '" role="button" aria-label="' + (up ? 'ขยายการ์ด' : 'พลิกการ์ด') + '">' +
+    '<div class="face back b' + L + '"><div class="emb"><div class="mir"></div><b>EGO MIRROR</b><span class="en">' + TYPES[L].en + '</span><span class="th">' + TYPES[L].th + '</span><span class="q">?</span></div></div>' +
+    '<div class="face front f' + L + '">' + cardFront(L, s) + '</div></div></div>';
+}
+function miniCard(L){
+  var s = setOf(S.round);
+  return '<div class="mini zoomable f' + L + '" data-act="zoom" data-l="' + L + '">' + cardFront(L, s) + '</div>';
+}
+
+/* ---------- setup ---------- */
+function renderSetup(){
+  var h = '<div class="wrap"><div class="hero"><div class="mir"></div><h1>EGO <span>MIRROR</span></h1><p>ผจญภัยจับมอนสเตอร์ความคิด แล้วรุมตีบอสอีโก้ด้วยกัน!</p></div>';
+  var fun = S.playMode === 'fun';
+  h += '<section class="panel"><h2><span class="n">1</span>เลือกโหมดเกม</h2><div class="pmodes">' +
+    '<button class="pm fun ' + (fun?'on':'') + '" data-act="playMode" data-v="fun"><span class="e">🎉</span><span class="tx"><b>โหมดเล่นสนุก<br>(สุ่มด่านไม่ซ้ำ)</b><small>สุ่ม 5 เรื่อง หมวดละ 1 เรื่อง สลับลำดับใหม่ทุกเกม</small></span></button>' +
+    '<button class="pm res ' + (!fun?'on':'') + '" data-act="playMode" data-v="research"><span class="e">🔬</span><span class="tx"><b>โหมดวิจัย<br>(ล็อกเส้นทาง A–E)</b><small>เล่นตามเส้นทางตายตัวของกลุ่ม</small></span></button></div>';
+  if(fun){
+    var hp = hist().played, now = S.funSets || [];
+    h += '<div class="subbox"><h3>🎲 เกมนี้สุ่มได้ 5 เรื่อง (เรียงตามรอบ)</h3><div class="lineup" id="lineup">';
+    now.forEach(function(id, i){ var st = setById(id); h += (i ? '<span class="ar">→</span>' : '') + '<div class="lu" style="animation-delay:' + (i*0.07) + 's"><span class="rn">รอบ ' + (i+1) + '</span><span class="ce">' + (CAT_EMO[st.category]||'🃏') + '</span>' + esc(st.category) + '</div>'; });
+    h += '</div><div class="rowBtns"><button class="btn2" data-act="reroll">🎲 สุ่มใหม่</button></div>';
+    h += '<div class="hist"><span>📚 เล่นแล้ว ' + hp.length + '/' + G.sets.length + ' เรื่อง</span><div class="hdots" aria-hidden="true">';
+    G.sets.forEach(function(st){ h += '<i class="' + (hp.indexOf(st.id)>=0 ? 'on' : (now.indexOf(st.id)>=0 ? 'now' : '')) + '"></i>'; });
+    h += '</div><button class="btn2 ghost" data-act="clearHist">🧹 ล้างประวัติ</button></div>';
+    h += '<p class="small muted" style="margin:6px 0 0">เรื่องที่เล่นแล้วจะไม่ถูกสุ่มซ้ำ จนกว่าจะเล่นครบทั้ง 25 เรื่อง · สีเขียว = เล่นแล้ว · สีชมพู = เกมนี้</p></div>';
+  } else {
+    h += '<div class="subbox"><h3>🧭 เลือกเส้นทางของกลุ่ม</h3><div class="routes" style="grid-template-columns:repeat(5,1fr)">';
+    ['A','B','C','D','E'].forEach(function(k){ h += '<button class="rt ' + (S.route===k?'on':'') + '" data-act="route" data-v="' + k + '" data-rt="' + k + '">' + k + '<small>เส้นทาง ' + k + '</small></button>'; });
+    h += '</div><p class="small muted" style="margin:8px 0 0">เส้นทาง ' + S.route + ' เล่นชุด ' + G.routes[S.route].sets.join(', ') + ' ตามลำดับเดิมทุกครั้ง (ไม่บันทึกลงประวัติโหมดเล่นสนุก)</p></div>';
+  }
+  h += '</section>';
+  h += '<section class="panel"><h2><span class="n">2</span>เล่นแบบไหนดี?</h2><div class="modes">' +
+    '<button class="mode ' + (S.mode==='digital'?'on':'') + '" data-act="mode" data-v="digital"><span class="e">📱</span><span class="tx"><b>เล่นบนจอรอบวง</b><small>ส่งจอให้กันพิมพ์ทีละคน</small></span></button>' +
+    '<button class="mode ' + (S.mode==='paper'?'on':'') + '" data-act="mode" data-v="paper"><span class="e">📝</span><span class="tx"><b>เปิดการ์ดบนจอ + เขียนลงกระดาษ</b><small>ทุกคนเขียนในใบตอบพร้อมกัน</small></span></button></div></section>';
+  h += '<section class="panel"><h2><span class="n">3</span>ใครมาผจญภัยบ้าง?</h2><div class="cnt">';
+  h += '<button class="solo ' + (N()===1?'on':'') + '" data-act="count" data-v="1">👤 เล่นคนเดียว</button>';
+  [2,3,4,5].forEach(function(n){ h += '<button class="' + (N()===n?'on':'') + '" data-act="count" data-v="' + n + '">' + n + ' คน</button>'; });
+  h += '</div><div class="plist">';
+  PLS().forEach(function(p){ h += '<div class="prow" style="--pc:' + PC[p] + '"><button class="avaBtn" data-act="pickAva" data-p="' + p + '" aria-label="เลือกอวตาร">' + avaOf(p) + '</button><input type="text" maxlength="20" data-name="' + p + '" value="' + esc(S.players[p]) + '" placeholder="ชื่อเล่นคนที่ ' + (p+1) + '" autocomplete="off"></div>'; });
+  h += '</div><label class="team"><span class="muted small" style="white-space:nowrap">🏳️ ชื่อทีม</span><input type="text" maxlength="30" data-bind="group" value="' + esc(S.group) + '" placeholder="ไม่ใส่ก็ได้" autocomplete="off"></label></section>';
+  h += '<div class="cta"><button class="big pink pulse" data-act="start">🚀 เริ่มผจญภัย!</button></div></div>';
+  return h;
+}
+function renderAvaPicker(p){
+  var h = '<div class="ov" data-act="closeBg"><div class="md pop" style="max-width:480px"><div class="mh"><h2>เลือกอวตารของ ' + esc(pname(p)) + '</h2><button class="x" data-act="closeLayer" aria-label="ปิด">✕</button></div><div class="mb"><div class="avaGrid">';
+  AVATARS.forEach(function(a){ var by = S.avatars.indexOf(a); h += '<button class="' + (avaOf(p)===a?'on':'') + (by>=0 && by!==p && by<N()?' taken':'') + '" data-act="setAva" data-p="' + p + '" data-a="' + a + '">' + a + '</button>'; });
+  layer.innerHTML = h + '</div></div></div></div>';
+}
+
+/* ---------- v5: บอสประจำเกม ---------- */
+function renderEncounter(){
+  var b = bossP() || BOSSES[0], anim = ui.bossAnim;
+  var h = '<div class="wrap"><div class="arena" id="arena"><h2>' + (anim ? '🎲 กำลังสุ่มบอส…' : '👑 บอสอีโก้ประจำเกมนี้!') + '</h2>';
+  h += '<div class="persona" id="encName" style="--bc:' + b.body + '">' + b.emo + ' ' + esc(b.name) + '</div>';
+  h += '<div class="bossWrap" id="bossWrap" style="--aura:' + b.aura + '"><div class="bossImg" id="encImg">' + bossSvg(S.boss.type) + '</div><div class="bbadge" id="encBadge">' + b.emo + '</div></div>';
+  if(!anim){
+    h += '<p class="bline">' + esc(b.line) + '</p>';
+    h += '<div class="weak">🎯 <b>จุดอ่อนของบอส:</b> กับดักความคิดกลุ่ม <b>' + b.group + '</b> · ' + esc(b.groupName) + '<br>ถ้าการ์ดมอนสเตอร์ (Mind Trap) รอบไหนอยู่ในกลุ่มนี้ ทุกคนโจมตีแรงขึ้น <b>×2</b>!<br><span class="small">💡 เคล็ดลับปราบบอส: ' + esc(b.tip) + '</span></div>';
+    h += '<div class="cta"><button class="big red pulse" data-act="encGo">⚔️ รับคำท้า! เริ่มรอบที่ 1</button></div>';
+  }
+  return h + '</div></div>';
+}
+function runBossRoll(){
+  ui.bossAnim = false;
+  var n = 0, total = 14 + S.boss.type, tok = ++ui.wheelTok;
+  (function step(){
+    if(tok !== ui.wheelTok || S.screen !== 'encounter') return;
+    var i = n % BOSSES.length, b = BOSSES[i];
+    var img = document.getElementById('encImg'), nm = document.getElementById('encName'), bw = document.getElementById('bossWrap'), bg = document.getElementById('encBadge');
+    if(img) img.innerHTML = bossSvg(i);
+    if(nm){ nm.style.setProperty('--bc', b.body); nm.textContent = b.emo + ' ' + b.name; }
+    if(bw) bw.style.setProperty('--aura', b.aura);
+    if(bg) bg.textContent = b.emo;
+    sfx('tap'); n++;
+    if(n <= total) setTimeout(step, 70 + n * 14);
+    else { sfx('pop'); render(); }
+  })();
+}
+
+/* ---------- v5: วงล้อสุ่มลำดับผู้เล่น ---------- */
+function wheelAngle(o){ var seg = 360 / N(), a = (o[0] + 0.5) * seg; return 360 * 5 + (360 - a); }
+function orderChips(o, upto){
+  var h = '';
+  o.forEach(function(p, i){ if(upto != null && i >= upto) return; h += (i ? '<span class="ar">→</span>' : '') + '<div class="oc">' + ava(p) + '<span class="no">คนที่ ' + (i+1) + '</span><span>' + esc(pname(p)) + '</span></div>'; });
+  return h;
+}
+function stageOrder(){
+  var o = ord(), n = N(), seg = 360 / n, anim = ui.wheelAnim, grad = [];
+  for(var i=0;i<n;i++) grad.push(PC[i] + ' ' + (i*seg) + 'deg ' + ((i+1)*seg) + 'deg');
+  var h = '<h2 class="stageTitle">' + (anim ? '🎡 หมุนวงล้อ! ใครจะได้เริ่มก่อนนะ?' : '🎡 ลำดับการเล่นรอบนี้!') + '</h2>';
+  h += '<div class="wheelBox"><div class="wheelPin"></div><div class="wheel" id="wheel" style="background:conic-gradient(' + grad.join(',') + ');transform:rotate(' + (anim ? 0 : wheelAngle(o)) + 'deg)">';
+  for(var j=0;j<n;j++){ var a = (j + 0.5) * seg * Math.PI / 180; h += '<span class="wa" style="left:' + (50 + 33*Math.sin(a)).toFixed(2) + '%;top:' + (50 - 33*Math.cos(a)).toFixed(2) + '%">' + avaOf(j) + '</span>'; }
+  h += '</div><div class="wheelHub"></div></div>';
+  h += '<div class="orderRow" id="orderRow">' + (anim ? '' : orderChips(o)) + '</div>';
+  h += '<div class="cta" id="orderGo" style="' + (anim ? 'visibility:hidden' : '') + '"><button class="big green pulse" data-act="orderGo">' + (S.mode === 'paper' ? '✏️ เริ่มตอบคำถามกัน!' : '👉 เริ่มเลย! ส่งจอให้ ' + avaOf(o[0]) + ' ' + esc(pname(o[0]))) + '</button></div>';
+  return h;
+}
+function runWheel(){
+  ui.wheelAnim = false;
+  var tok = ++ui.wheelTok, o = ord(), w = document.getElementById('wheel'); if(!w) return;
+  void w.offsetWidth;
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ w.style.transform = 'rotate(' + wheelAngle(o) + 'deg)'; }); });
+  var t0 = Date.now(), dur = 3400;
+  (function tick(){ if(tok !== ui.wheelTok) return; var el = Date.now() - t0; if(el > dur - 200) return; sfx('tap'); setTimeout(tick, 60 + Math.pow(el / dur, 2) * 420); })();
+  setTimeout(function(){
+    if(tok !== ui.wheelTok) return;
+    sfx('ready');
+    var row = document.getElementById('orderRow'), k = 0;
+    (function show(){
+      if(tok !== ui.wheelTok || !row) return;
+      k++; row.innerHTML = orderChips(o, k); sfx('pick');
+      if(k < o.length) setTimeout(show, 380);
+      else { var g = document.getElementById('orderGo'); if(g) g.style.visibility = ''; }
+    })();
+  }, dur + 100);
+}
+
+/* ---------- v5: การ์ดอีเวนต์ปริศนา ---------- */
+function eventCard(ev, up){
+  var E = EVENTS[ev.type], anim = ui.justFlip === 'E';
+  return '<div class="cw evtc"><div class="c3' + (up && !anim ? ' flipped' : '') + '" data-l="E"' + (up ? '' : ' data-act="flipEvent"') + ' role="button" aria-label="การ์ดอีเวนต์">' +
+    '<div class="face back bE"><div class="emb"><div class="mir"></div><b>MYSTERY CARD</b><span class="th">การ์ดอีเวนต์ปริศนา</span><span class="q">?</span></div></div>' +
+    '<div class="face front fE" style="--ec:' + E.color + '"><div class="hd">EVENT CARD · รอบ ' + (S.round+1) + '<b>' + esc(E.name) + '</b></div><div class="bd"><div class="ee">' + E.emo + '</div><div>' + esc(E.desc) + '</div></div></div></div></div>';
+}
+function stageEvent(){
+  var r = S.round, ev = S.events[r] || drawEvent(r), E = EVENTS[ev.type], up = !!ev.open, paper = S.mode === 'paper';
+  var h = '<h2 class="stageTitle">' + (up ? E.emo + ' ' + esc(E.name) + '!' : '🎁 การ์ดอีเวนต์ปริศนาประจำรอบ!') + '</h2>';
+  if(!up) h += '<p class="stageSub">ตอบครบทุกคนแล้ว! มาดูกันว่ารอบนี้จะเจออะไรพิเศษ</p>';
+  h += eventCard(ev, up);
+  if(!up) return h + '<div class="cta"><button class="big pulse" data-act="flipEvent">👆 แตะเพื่อเปิดการ์ดปริศนา</button></div>';
+  h += '<div class="qbox evPanel" style="--cc:' + E.color + ';--ec:' + E.color + '">';
+  if(ev.type === 'double'){
+    var who = PLS().filter(function(p){ return canAttack(r,p); });
+    h += '<h2>⚡ พลังพิเศษรอบนี้</h2>';
+    if(paper) h += '<p class="hint">ทุกคนที่เขียนข้อ 4–5 ครบ ไปกดโจมตีบอสได้แรงขึ้น! ครั้งละ <b>−' + dmgFor(r) + ' HP</b></p>';
+    else if(who.length) h += '<div class="miniOrder" style="color:var(--ink)">' + who.map(function(p){ return ava(p); }).join('') + '</div><p class="hint">ได้พลังพิเศษ! โจมตีครั้งละ <b>−' + dmgFor(r) + ' HP</b></p>';
+    else h += '<p class="hint">รอบนี้ยังไม่มีใครเขียนท่าไม้ตายครบ ไม่เป็นไรนะ รอบหน้าสู้ใหม่! 💪</p>';
+  } else if(ev.type === 'guess'){
+    if(paper || ev.p == null){
+      h += '<h2>🕵️ ทายซิว่าใครเขียน?</h2><p class="hint">ผู้ดำเนินเกมสุ่มหยิบใบตอบ 1 ใบ อ่าน <b>ข้อ 4 วิธีใหม่</b> ให้ฟังโดยไม่บอกชื่อ ทุกคนทายว่าเป็นของใคร แล้วค่อยเฉลย</p>';
+    } else {
+      var a = ans(r, ev.p);
+      h += '<h2>🕵️ วิธีรับมือใหม่ของใครเอ่ย?</h2><div class="anon">“' + esc(a.q4) + '”</div>';
+      h += ev.revealed ? '<div class="reveal">' + ava(ev.p) + 'เป็นของ ' + esc(pname(ev.p)) + '! 👏</div><p class="hint" style="margin-top:10px">ปรบมือให้ไอเดียเจ๋ง ๆ นี้หน่อย!</p>'
+                       : '<p class="hint">ทุกคนช่วยกันทาย (ชี้พร้อมกันนับ 1-2-3!) แล้วค่อยกดเฉลย</p><div class="cta"><button class="big" data-act="guessReveal">🔍 เฉลยเจ้าของคำตอบ</button></div>';
+    }
+  } else if(ev.type === 'praise'){
+    h += '<h2>💐 ดาวประจำรอบนี้คือ…</h2><div class="star" style="--pc:' + PC[ev.p] + '">' + avaOf(ev.p) + '</div><h2>' + esc(pname(ev.p)) + '</h2>';
+    h += '<p class="hint">เพื่อน ๆ ผลัดกันชมข้อดีของ ' + esc(pname(ev.p)) + ' คนละ 1 ประโยคสั้น ๆ 💛</p><div class="starters">' + PRAISE_STARTERS.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
+  } else if(ev.type === 'shield'){
+    var st = setOf(r), fp = (st.facilitatorPrompts || {}).create;
+    h += '<h2>🛡️ โล่ป้องกันอีโก้ทำงาน!</h2>';
+    if(!ev.hint) h += '<p class="hint">อยากได้คำใบ้ไหม? กดดูได้เลย</p><div class="cta"><button class="big" data-act="shieldHint">🪞 กดดูคำใบ้จากกระจก</button></div>';
+    else {
+      h += '<div class="hintBox"><b>🪞 คำใบ้จากกระจก</b><ul>' + (fp && fp.questions ? fp.questions.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join('') : '') + '<li>ภารกิจ: ' + esc(st.mirrorChallenge.instruction) + '</li></ul></div>';
+      if(paper) h += '<p class="hint">ใครอยากเติมหรือแก้ข้อ 4–5 ในใบตอบ เขียนเพิ่มได้เลยตอนนี้!</p>';
+      else h += '<p class="hint">ใครอยากเติมหรือแก้ท่าไม้ตาย แตะชื่อตัวเอง (✓ = พร้อมโจมตีแล้ว)</p><div class="fixRow">' + PLS().map(function(p){ var ok = canAttack(r,p); return '<button class="' + (ok?'ok':'') + '" data-act="shieldFix" data-p="' + p + '">' + ava(p) + esc(pname(p)) + (ok ? ' ✓' : ' ✏️') + '</button>'; }).join('') + '</div>';
+    }
+  }
+  h += '</div><div class="cta"><button class="big red pulse" data-act="eventGo">⚔️ ไปรุมตีบอสอีโก้!</button></div>';
+  return h;
+}
+function renderShieldFix(p){
+  var st = setOf(S.round), a = ans(S.round, p);
+  var h = '<div class="ov"><div class="md pop" style="max-width:600px"><div class="mh"><h2>' + avaOf(p) + ' ท่าไม้ตายของ ' + esc(pname(p)) + '</h2><button class="x" data-act="shieldDone" aria-label="ปิด">✕</button></div><div class="mb">';
+  h += '<div class="hintBox small"><b>🪞 ภารกิจ:</b> ' + esc(st.mirrorChallenge.instruction) + '</div>';
+  h += '<label class="fl"><span>' + esc(STEPS[7].f[0].label) + '</span><textarea data-sp="' + p + '" data-sf="q4" placeholder="ฉันจะพูดกับ… ว่า “…”">' + esc(a.q4||'') + '</textarea></label>';
+  h += '<label class="fl"><span>' + esc(STEPS[8].f[0].label) + '</span><textarea data-sp="' + p + '" data-sf="q5" placeholder="พิมพ์ตรงนี้…">' + esc(a.q5||'') + '</textarea></label>';
+  layer.innerHTML = h + '</div><div class="mf"><button class="btn" data-act="shieldDone">เสร็จแล้ว ✓</button></div></div></div>';
+}
+
+/* ---------- pass-the-device screen ---------- */
+function passScreen(p, lbl, sub, act, extra){
+  return '<div class="pass" style="--pc:' + PC[p] + '"><div class="bigAva">' + avaOf(p) + '</div><div class="lbl">' + lbl + '</div><h2>' + esc(pname(p)) + '</h2><p>' + sub + '</p>' +
+    '<div class="cta"><button class="big" data-act="' + act + '">ฉันพร้อมแล้ว! ✋</button>' + (extra || '') + '</div></div>';
+}
+
+/* ---------- test card (Pre / Post) ---------- */
+function testCard(kind, p, q){
+  var it = G.prePostTest.items[q], o = (S[kind]||{})[p] || {}, cur = o[it.no];
+  var h = '<div class="tcard"><div class="th">' + ava(p) + '<span>' + esc(pname(p)) + ' · ' + (kind==='pre'?'เช็กพลังใจ':'เช็กพลังใจอีกครั้ง') + '</span></div><div class="dots10">';
+  for(var i=0;i<10;i++) h += '<i class="' + (i===q?'on':(o[i+1]!=null?'done':'')) + '"></i>';
+  h += '</div><div class="small muted">ข้อ ' + (q+1) + ' จาก 10 · จริงกับเราแค่ไหน?</div><p class="qt">' + esc(it.text) + '</p><div class="emo5">';
+  SCALE.forEach(function(x){ h += '<button class="' + (cur===x.score?'on':'') + '" data-act="testA" data-k="' + kind + '" data-p="' + p + '" data-n="' + it.no + '" data-v="' + x.score + '" aria-label="' + esc(x.label) + '"><span class="em">' + EMO[x.score] + '</span><small>' + esc(x.label.replace('อย่างยิ่ง',' มาก ๆ')) + '</small></button>'; });
+  h += '</div><div class="tnav"><button class="btn2" data-act="testBack" data-k="' + kind + '" ' + (q===0?'style="visibility:hidden"':'') + '>◀ ข้อก่อน</button>' + (cur!=null ? '<button class="btn2" data-act="testNext" data-k="' + kind + '">ข้อต่อไป ▶</button>' : '<span></span>') + '</div></div>';
+  return h;
+}
+function renderPre(){
+  var t = S.tq;
+  if(t.p >= N()){ return ''; }
+  var h = '<div class="wrap"><div class="who">' + PLS().map(function(p){ return ava(p, p===t.p?'cur':(testTotal('pre',p).answered>=10?'ok':'')); }).join('') + '</div>';
+  if(t.curtain) h += passScreen(t.p, t.p===0 ? 'ก่อนออกผจญภัย มาเช็กพลังใจกัน 💖<br>ส่งจอให้' : 'เยี่ยมมาก! ส่งจอให้', '10 ข้อสั้น ๆ แตะอิโมจิที่ตรงกับใจที่สุด ไม่มีถูกไม่มีผิด', 'preReady');
+  else h += testCard('pre', t.p, t.q);
+  return h + '</div>';
+}
+
+/* ---------- one round ---------- */
+function roundTrack(){
+  var h = '<div class="track">'; for(var r=0;r<5;r++) h += '<i class="' + (r===S.round?'on':r<S.round?'done':'') + '"></i>'; return h + '</div>';
+}
+function phasePills(cur){
+  var idx = PHASE_PILLS.map(function(x){ return x[0]; }).indexOf(cur);
+  return '<div class="steps">' + PHASE_PILLS.map(function(x,i){ return '<span class="' + (i===idx?'on ' + x[1]:i<idx?'past':'') + '">' + x[0] + '</span>'; }).join('') + '</div>';
+}
+function renderRound(){
+  var h = '<div class="wrap' + (S.step==='turns' ? ' wide' : '') + '">' + roundTrack();
+  if(S.step === 'reveal') h += stageReveal();
+  else if(S.step === 'order') h += stageOrder();
+  else if(S.step === 'turns') h += stageTurns();
+  else if(S.step === 'event') h += stageEvent();
+  else h += stageBoss();
+  return h + '</div>';
+}
+function stageReveal(){
+  var up = !!flips().S, ri = roundInfo(S.round);
+  var h = '<h2 class="stageTitle">' + (up ? '📣 ใครช่วยอ่านให้เพื่อน ๆ ฟังหน่อย!' : (CAT_EMO[ri.category]||'🃏') + ' รอบที่ ' + (S.round+1) + ' · เรื่อง' + esc(ri.category)) + '</h2>';
+  h += card3d('S', up, 'big3');
+  h += '<div class="cta">' + (up
+    ? '<button class="big green" data-act="startTurns">' + (S.mode==='paper' ? '✏️ เริ่มตอบคำถามกัน!' : '👉 เริ่มตอบคำถามทีละคน') + '</button>'
+    : '<button class="big pulse" data-act="flipCard" data-l="S">👆 แตะเพื่อเปิดการ์ดเหตุการณ์</button>') + '</div>';
+  return h;
+}
+function stageTurns(){
+  var paper = S.mode === 'paper', t = S.turn, p = t.p, o = ord(), ti = t.i || 0;
+  var who = paper ? (N() > 1 && S.fx ? '<div class="miniOrder">🎡 ลำดับเล่าคำตอบ: ' + o.map(function(q, i){ return (i ? '→' : '') + ava(q); }).join('') + '</div>' : '')
+                  : '<div class="who">' + o.map(function(q, i){ return ava(q, q===p?'cur':(i<ti?'ok':'')); }).join('') + '</div>';
+  if(!paper && t.curtain){
+    var first = t.k === 0;
+    return who + passScreen(p, (first ? (N() > 1 ? 'คนที่ ' + (ti+1) + '/' + N() + ' · ส่งจอให้' : 'ส่งจอให้') : 'กลับมาที่'), 'เพื่อน ๆ หลบสายตาก่อนนะ 🙈 คำตอบเป็นความลับของเจ้าของ', 'turnReady',
+      '<button class="btn2 ghost" data-act="skipPlayer" style="color:#fff">ไม่อยู่ / ข้ามคนนี้</button>');
+  }
+  var st = STEPS[t.k];
+  var h = who + phasePills(st.phase);
+  if(st.flip) return h + stepFlip(st);
+  if(st.id === 'catch') return h + stepCatch(p);
+  if(st.id === 'done') return h + stepDone(p);
+  return h + stepQuestion(st, p);
+}
+function flipKey(L){ return S.round + '-' + (S.mode==='paper' ? 'g' : S.turn.p) + '-' + L; }
+function stepFlip(st){
+  var L = st.flip, up = !!ui.flipped[flipKey(L)];
+  var title = L === 'M' ? (up ? '👾 มอนสเตอร์ความคิดโผล่มาแล้ว!' : '🟧 มีอะไรซ่อนอยู่ในการ์ดใบนี้นะ?') : (up ? '🪞 ภารกิจกระจกมาแล้ว!' : '🟩 ได้เวลาคิดท่าไม้ตาย!');
+  var h = '<h2 class="stageTitle">' + title + '</h2>' + card3d(L, up, 'mid3');
+  if(L === 'M' && up && isWeak(S.round)){ var bb = bossP(); h += '<div class="weakFlash">💥 มอนสเตอร์ตัวนี้คือจุดอ่อนของ' + esc(bb.name) + '!<br>รอบนี้ใครเขียนท่าไม้ตายครบ โจมตีแรง ×2</div>'; }
+  h += '<div class="cta">';
+  if(!up) h += '<button class="big pulse" data-act="flipCard" data-l="' + L + '">👆 พลิกการ์ด ' + (L==='M' ? 'Mind Trap' : 'Mirror Challenge') + '</button>';
+  else h += '<button class="big green" data-act="wizNext">ไปต่อ ▶</button>';
+  h += '<button class="btn2 ghost" data-act="wizBack">◀ ย้อนกลับ</button></div>';
+  return h;
+}
+function stepQuestion(st, p){
+  var paper = S.mode === 'paper', a = paper ? {} : ans(S.round, p), any = st.f.some(function(f){ return filled(a[f.k]); });
+  var h = '<div class="wiz' + (LAY === 'L' ? ' duo' : '') + '">' + miniCard(st.card);
+  h += '<div class="qbox" style="--cc:var(--' + st.card + ')"><span class="qtag">' + esc(st.tag) + '</span><h2>' + esc(st.q) + '</h2><p class="hint">' + esc(st.hint) + '</p>';
+  if(paper){
+    h += '<div class="paperBox"><span class="pe">✏️</span><div>ทุกคนเขียนลงใบตอบ ช่อง <b>“' + esc(st.paper) + '”</b><ul>' + st.f.map(function(f){ return '<li>' + esc(f.label) + '</li>'; }).join('') + '</ul></div></div>';
+    h += '<div class="nav"><button class="btn2" data-act="wizBack" aria-label="ย้อนกลับ">◀</button><button class="big green" data-act="wizNext">ทุกคนเขียนเสร็จแล้ว ▶</button></div>';
+  } else {
+    st.f.forEach(function(f){
+      h += '<div class="fl"><span>' + esc(f.label) + '</span>';
+      if(f.feels) h += '<div class="feels">' + FEELS.map(function(x){ return '<button type="button" data-act="feel" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+      h += '<textarea data-f="' + f.k + '" placeholder="' + esc(f.ph || 'พิมพ์ตรงนี้…') + '">' + esc(a[f.k]||'') + '</textarea></div>';
+    });
+    h += '<div class="nav"><button class="btn2" data-act="wizBack" aria-label="ย้อนกลับ">◀</button><button class="big ' + (any?'green':'skip') + '" id="nextBtn" data-act="wizNext">' + (any ? 'ไปต่อ ▶' : 'ข้ามข้อนี้ ▶') + '</button></div>';
+  }
+  return h + '</div></div>';
+}
+function stepCatch(p){
+  var code = monsterOf(S.round), paper = S.mode === 'paper';
+  var h = '<div class="catchBox"><div class="monBig" id="monBig">' + (A.monsters[code]||'') + '</div><h2>รู้ทันมอนสเตอร์ตัวนี้แล้ว!</h2><div class="mname">👾 ' + esc(monsterName(code)) + '</div>';
+  if(paper){
+    h += '<p>ใครเคยมีความคิดแบบนี้บ้าง? แตะอวตารตัวเองเพื่อจับใส่สมุด 📘<br><span class="small">(ไม่เคยก็ไม่เป็นไร ไม่มีคะแนน)</span></p><div class="ptog">';
+    PLS().forEach(function(q){ h += '<button class="' + (caught(q,code)?'on':'') + '" data-act="catchP" data-p="' + q + '">' + ava(q) + esc(pname(q)) + (caught(q,code)?' ✓':'') + '</button>'; });
+    h += '</div><div class="cta"><button class="big green" data-act="wizNext">ไปต่อ ▶</button><button class="btn2 ghost" data-act="wizBack">◀ ย้อนกลับ</button></div></div>';
+    return h;
+  }
+  if(caught(p,code)){
+    h += '<p><span class="caught">📘 จับใส่สมุดแล้ว!</span></p><div class="cta"><button class="big green" data-act="wizNext">ไปต่อ ▶</button><button class="btn2 ghost" data-act="uncatch">เอาออกจากสมุด</button></div></div>';
+  } else {
+    h += '<p>เคยมีความคิดแบบนี้ไหม? ถ้าเคย จับมันใส่สมุดเลย!<br><span class="small">(ไม่เคยก็ไม่เป็นไร ไม่มีคะแนน)</span></p><div class="cta"><button class="big pulse" data-act="catch">🫙 จับมอนสเตอร์ตัวนี้! (ฉันเคยคิดแบบนี้)</button><button class="btn2 dark" data-act="wizNext">ยังไม่เคยคิดแบบนี้ ไปต่อ ▶</button></div></div>';
+  }
+  return h;
+}
+function stepDone(p){
+  var paper = S.mode === 'paper', o = ord(), ti = S.turn.i || 0, last = paper || ti >= N() - 1, np = last ? null : o[ti + 1];
+  var h = '<div class="doneBox"><div class="burst">🎉</div>';
+  if(paper){
+    h += '<h2>สุดยอดทั้งทีม!</h2><p>ใครเขียนท่าไม้ตาย (ข้อ 4–5) ครบ ได้พลังโจมตีบอสคนละ 1 ครั้ง</p>';
+  } else {
+    var can = canAttack(S.round, p);
+    h += '<h2>เก่งมาก ' + esc(pname(p)) + '!</h2>' + (can ? '<div class="power">⚔️ ได้พลังโจมตีบอสแล้ว!</div><p>เก็บไว้ไปรุมตีบอสพร้อมเพื่อน ๆ นะ</p>' : '<p>รอบนี้ยังไม่มีท่าไม้ตาย ไม่เป็นไรนะ 💪<br>อยากเพิ่มก็กดย้อนกลับไปเขียนข้อ 4–5 ได้</p>');
+  }
+  h += '<div class="cta">' + (last ? '<button class="big red pulse" data-act="toBoss">' + (S.fx ? '🎁 ไปเปิดการ์ดอีเวนต์ปริศนา!' : '⚔️ ไปรุมตีบอสอีโก้!') + '</button>' : '<button class="big" data-act="nextPlayer">ส่งจอให้ ' + avaOf(np) + ' ' + esc(pname(np)) + ' ▶</button>') +
+    '<button class="btn2 ghost" data-act="wizBack">◀ ย้อนกลับไปแก้</button></div></div>';
+  return h;
+}
+function attackersLeft(){ var r = S.round; if(bossHP() <= 0) return 0; return PLS().filter(function(p){ return canAttack(r,p) && !hit(r,p); }).length; }
+function stageBoss(){
+  var hp = bossHP(), dead = hp <= 0, r = S.round, last = S.round >= 4, d = dmgFor(r), B = bossP();
+  var h = '<div class="arena' + (dead ? ' dead' : '') + '" id="arena"><h2>' + (dead ? '🏆 บอสอีโก้ล้มแล้ว!' : '👑 บอสอีโก้ปรากฏตัว!') + '</h2>';
+  if(B) h += '<div class="persona" style="--bc:' + B.body + '">' + B.emo + ' ' + esc(B.name) + '</div>';
+  h += '<div class="bossWrap" id="bossWrap"' + (B ? ' style="--aura:' + B.aura + '"' : '') + '><div class="bossImg">' + bossSvg() + '</div>' + (B && !dead ? '<div class="bbadge">' + B.emo + '</div>' : '') + '</div>';
+  var boosts = [];
+  if(isWeak(r)) boosts.push('💥 ตรงจุดอ่อนบอส ×2');
+  if(evType(r) === 'double') boosts.push('⚡ พลังคูณสอง +1');
+  if(boosts.length && !dead) h += '<div class="boost">' + boosts.map(function(x){ return '<span>' + x + '</span>'; }).join('') + '</div>';
+  h += '<div class="hpbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + SLOTS + '" aria-valuenow="' + hp + '"><div class="hpfill" id="hpFill" style="width:' + (hp/SLOTS*100) + '%"></div><div class="seg"></div><div class="hptxt" id="hpTxt">❤️ HP ' + hp + ' / ' + SLOTS + '</div></div>';
+  h += '<p class="bhint" id="bhint">' + (dead ? 'ทุกคนช่วยกันชนะแล้ว! ไปผจญภัยต่อกันเลย' : 'ใครปล่อยท่าไม้ตายครบ กดปุ่มของตัวเองเพื่อยิงพลังใส่บอส! (ครั้งละ −' + d + ' HP)') + '</p><div class="atkRow">';
+  PLS().forEach(function(p){
+    var hh = hit(r,p), can = canAttack(r,p) && !hh && !dead;
+    h += '<button class="ab ' + (hh?'hit':can?'can':'') + '" data-act="hit" data-p="' + p + '" ' + (can?'':'disabled') + '>' + ava(p) + '<span>' + esc(pname(p)) + '</span><small>' + (hh ? '✓ โจมตีแล้ว' : can ? '⚔️ โจมตีบอส!' : dead ? '🏆' : '💪 รอบหน้าสู้ใหม่') + '</small></button>';
+  });
+  if(B && !dead) h += '<p class="small" style="margin:0;opacity:.85">🎯 จุดอ่อน: กับดักความคิดกลุ่ม ' + B.group + ' · ' + esc(B.groupName) + '</p>';
+  h += '</div><div class="cta"><button class="big ' + (attackersLeft() ? 'calm' : 'green pulse') + '" id="nextRoundBtn" data-act="nextRound">' + (last ? '🎊 จบการผจญภัย' : '▶ ไปรอบที่ ' + (S.round+2)) + '</button>' +
+    (dead && S.boss.oathShown ? '<button class="btn2 dark" data-act="oath">🪞 อ่านคำสาบานกระจกอีกครั้ง</button>' : '') + '</div></div>';
+  return h;
+}
+
+/* ---------- finale ---------- */
+function renderFinale(){
+  var f = S.fin, h = '<div class="wrap">';
+  if(f.stage === 'intro'){
+    var dead = bossHP() <= 0;
+    h += '<div class="doneBox"><div class="burst">' + (dead ? '🏆' : '💨') + '</div><h2>ผจญภัยครบ 5 รอบแล้ว!</h2><p>' + (dead ? 'ทีมเราช่วยกันล้มบอสอีโก้ได้สำเร็จ!' : 'บอสอีโก้หนีไปได้ (' + Math.min(S.boss.filled,SLOTS) + '/' + SLOTS + ') ครั้งหน้ามาสู้ใหม่!') + '</p>';
+    h += '<div class="panel" style="text-align:left;color:var(--ink)"><h2>🎁 ภารกิจสุดท้าย (ทีละคน)</h2><div style="font-size:18px;line-height:1.9">💛 ขอบคุณเพื่อน 1 ประโยค<br>💖 เช็กพลังใจอีกครั้ง 10 ข้อ<br>🪞 เล่าสิ่งที่ได้เรียนรู้ 5 ข้อ</div></div>';
+    h += '<div class="cta" style="margin-top:16px"><button class="big pink pulse" data-act="finStart">เริ่มภารกิจสุดท้าย ▶</button></div></div>';
+    return h + '</div>';
+  }
+  if(f.stage === 'end') return h + renderEnd() + '</div>';
+  var p = f.p;
+  h += '<div class="who">' + PLS().map(function(q){ return ava(q, q===p?'cur':(q<p?'ok':'')); }).join('') + '</div>';
+  if(f.curtain) return h + passScreen(p, p===0 ? 'ภารกิจสุดท้าย ส่งจอให้' : 'เยี่ยมมาก! ส่งจอให้', 'ขอบคุณเพื่อน → เช็กพลังใจ → เล่าสิ่งที่ได้เรียนรู้', 'finReady') + '</div>';
+  if(f.part === 'thanks'){
+    var t = obj(S.thanks, p), others = PLS().filter(function(q){ return q !== p; });
+    h += '<div class="qbox" style="--cc:var(--pink)"><span class="qtag">💛 ขอบคุณเพื่อน</span><h2>' + (others.length ? 'อยากขอบคุณเพื่อนคนไหน?' : 'อยากขอบคุณใครสักคนไหม?') + '</h2><p class="hint">ขอบคุณสำหรับคำพูดหรือการกระทำที่ทำให้เราคิดต่างไปจากเดิม</p>';
+    if(others.length) h += '<div class="friends">' + others.map(function(q){ return '<button class="' + (String(t.to)===String(q)?'on':'') + '" data-act="thxTo" data-to="' + q + '">' + ava(q) + esc(pname(q)) + '</button>'; }).join('') + '</div>';
+    h += '<label class="fl"><span>ขอบคุณที่…</span><textarea data-thanks-text="' + p + '" placeholder="ขอบคุณที่…">' + esc(t.text||'') + '</textarea></label>';
+    h += '<div class="nav"><button class="big green" data-act="finNext">ไปต่อ ▶</button></div></div>';
+  } else if(f.part === 'post'){
+    h += testCard('post', p, f.q);
+  } else {
+    var rq = G.reflectionQuestions[f.q], o = obj(S.reflect, p);
+    var emo = ['🔎','🌱','💎','🛡️','🚀'][f.q] || '🪞';
+    h += '<div class="qbox" style="--cc:var(--bg2)"><span class="qtag">' + emo + ' ' + esc(rq.section) + ' · ' + (f.q+1) + '/5</span><h2>' + esc(rq.question) + '</h2>';
+    h += '<label class="fl"><textarea data-reflect="' + rq.no + '" placeholder="เล่าให้ฟังหน่อย…">' + esc(o[rq.no]||'') + '</textarea></label>';
+    h += '<div class="nav"><button class="btn2" data-act="finBack" aria-label="ย้อนกลับ">◀</button><button class="big green" data-act="finNext">' + (f.q < 4 ? 'ไปต่อ ▶' : (p < N()-1 ? 'เสร็จแล้ว! ส่งจอให้คนต่อไป ▶' : 'เสร็จภารกิจ! 🎉')) + '</button></div></div>';
+  }
+  return h + '</div>';
+}
+function renderEnd(){
+  var dead = bossHP() <= 0, codes = dexCodes();
+  var h = '<div class="doneBox"><div class="burst">🎊</div><h2>ภารกิจสำเร็จ! ขอบคุณทุกคน</h2><p>เกมนี้ไม่มีผู้แพ้ผู้ชนะ ทุกคนคือฮีโร่ที่รู้ทันความคิดตัวเอง 💛</p></div>';
+  h += '<div class="sumGrid">' + PLS().map(function(p){ var n = codes.filter(function(c){ return caught(p,c); }).length; return '<div class="sumCard">' + ava(p) + '<div>' + esc(pname(p)) + '</div><small>📘 จับมอนสเตอร์ ' + n + ' ตัว</small></div>'; }).join('') + '</div>';
+  if(dead) h += '<div class="panel" style="text-align:center"><div class="muted small">คำสาบานกระจก</div><div style="font-size:22px;font-weight:900;line-height:1.5">' + esc(OATH) + '</div></div>';
+  h += '<div class="cta"><button class="big" data-act="book">📘 เปิดสมุดจับมอนสเตอร์</button>' + (S.playMode === 'fun' ? '<button class="big pink" data-act="playAgain">🔁 เล่นอีกเกม (สุ่มเรื่องใหม่)</button>' : '') + '<p class="white small" style="opacity:.8;margin:0;text-align:center">ผู้ดำเนินเกม: กด 🔒 มุมขวาบน เพื่อตรวจคะแนนและ Export CSV</p></div>';
+  return h;
+}
+
+/* ================= overlays ================= */
+function closeLayer(){ layer.innerHTML = ''; }
+function dexCodes(){ var a = []; for(var r=0;r<5;r++) a.push(monsterOf(r)); return a; }   /* มอนสเตอร์ 5 ตัวของเกมนี้ ตามลำดับรอบ (โหมดวิจัย = ตรงกับสมุดของเส้นทาง) */
+function showZoom(L){
+  var s = setOf(S.round), cc = {S:'var(--S)',M:'var(--M)',C:'var(--C)'}[L];
+  layer.innerHTML = '<div class="ov" data-act="closeBg"><div class="zc" style="--cc:' + cc + '" data-act="closeLayer">' + cardFront(L, s) + '<div class="small muted" style="text-align:center;padding:10px">แตะเพื่อปิด</div></div></div>';
+}
+function renderBook(){
+  var mb = G.monsterBook, codes = dexCodes(), fin = S.screen === 'finale';
+  var h = '<div class="ov" data-act="closeBg"><div class="md wide" style="max-width:860px"><div class="mh"><h2>📘 ' + esc(mb.title) + '</h2><button class="x" data-act="closeLayer" aria-label="ปิด">✕</button></div><div class="mb"><p class="small" style="margin:0 0 10px">' + esc(mb.subtitle) + '</p><div class="dex">';
+  codes.forEach(function(c, i){
+    var open = fin || i <= S.round, by = PLS().filter(function(p){ return caught(p,c); });
+    h += '<div class="dm ' + (open?'':'locked') + (by.length?' got':'') + '">' + (A.monsters[c]||'') + '<b>' + (open ? esc(c) : '???') + '</b>' + (open ? esc(monsterName(c)) : 'รอบ ' + (i+1)) + '<div class="by">' + by.map(function(p){ return ava(p); }).join('') + '</div></div>';
+  });
+  h += '</div><p class="small muted" style="margin-top:12px">' + esc(mb.footer) + '</p></div><div class="mf"><button class="btn" data-act="closeLayer">ปิดสมุด</button></div></div></div>';
+  layer.innerHTML = h;
+}
+function ask(msg, yes, fn){
+  ui.pending = fn;
+  layer.innerHTML = '<div class="ov"><div class="md pop" style="max-width:460px"><div class="mb" style="font-size:18px;line-height:1.5;padding:22px">' + msg + '</div><div class="mf"><button class="btn g" data-act="closeLayer">ยกเลิก</button><button class="btn" data-act="askYes">' + yes + '</button></div></div></div>';
+}
+function showVictory(){
+  var conf = '', cols = ['#f2c14e','#ff5d73','#4fc3b5','#6fa8ff','#ffffff','#b48cff'];
+  for(var i=0;i<70;i++) conf += '<i class="conf" style="left:' + (Math.random()*100).toFixed(1) + '%;background:' + cols[i%cols.length] + ';animation-duration:' + (2.4+Math.random()*2.6).toFixed(2) + 's;animation-delay:' + (Math.random()*1.5).toFixed(2) + 's"></i>';
+  layer.innerHTML = '<div class="vic">' + conf + '<div class="in"><div class="trophy">🏆</div><h1>ชนะแล้ว! บอสอีโก้ระเบิดตูม!</h1><div style="font-size:18px">' + esc(G.bossBoard.defeatPrompt) + ' 🙌</div><div class="oath">' + esc(OATH) + '</div><button class="big" data-act="closeLayer">อ่านพร้อมกันแล้ว ✓</button></div></div>';
+  sfx('win');
+}
+
+/* ---------- juice ---------- */
+function flyToBook(srcEl){
+  var book = document.getElementById('bookBtn'); if(!srcEl || !book) return;
+  var a = srcEl.getBoundingClientRect(), b = book.getBoundingClientRect();
+  var fl = document.createElement('div'); fl.className = 'fly'; fl.innerHTML = srcEl.innerHTML;
+  fl.style.left = a.left + 'px'; fl.style.top = a.top + 'px'; fl.style.width = a.width + 'px'; fl.style.height = a.height + 'px';
+  document.body.appendChild(fl); void fl.offsetWidth;
+  var dx = (b.left + b.width/2) - (a.left + a.width/2), dy = (b.top + b.height/2) - (a.top + a.height/2);
+  fl.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(.12) rotate(360deg)'; fl.style.opacity = '.4';
+  srcEl.style.visibility = 'hidden';
+  setTimeout(function(){ fl.remove(); book.classList.remove('gulp'); void book.offsetWidth; book.classList.add('gulp'); }, 860);
+}
+function sparks(wrap){
+  for(var i=0;i<12;i++){
+    var s = document.createElement('i'), ang = Math.random()*Math.PI*2, dist = 60 + Math.random()*90;
+    s.className = 'spark'; s.style.left = '50%'; s.style.top = '45%';
+    s.style.background = ['#f2c14e','#fff','#ff8a65','#ffd1dc'][i%4];
+    s.style.setProperty('--dx', Math.cos(ang)*dist + 'px'); s.style.setProperty('--dy', Math.sin(ang)*dist + 'px');
+    wrap.appendChild(s); (function(el){ setTimeout(function(){ el.remove(); }, 750); })(s);
+  }
+}
+
+/* ================= facilitator ================= */
+function openFac(){
+  if(!ui.facOK){
+    layer.innerHTML = '<div class="ov"><div class="md pop" style="max-width:420px"><div class="mh"><h2>🔒 โหมดผู้ดำเนินเกม</h2><button class="x" data-act="closeLayer" aria-label="ปิด">✕</button></div><form id="passForm" class="mb"><p class="small muted" style="margin-top:0">ส่วนนี้มีเฉลยและคะแนน ห้ามแสดงต่อผู้เล่น</p><input type="password" id="passIn" placeholder="รหัสผ่าน" autocomplete="off" inputmode="numeric"><div id="passErr" class="small" style="color:#c0392b;min-height:1.5em;margin:6px 0"></div><button class="btn" type="submit" style="width:100%">เข้าสู่ระบบ</button></form></div></div>';
+    var inp = document.getElementById('passIn'); try{ inp.focus(); }catch(e){}
+    document.getElementById('passForm').onsubmit = function(e){
+      e.preventDefault();
+      if(inp.value === PASS){ ui.facOK = true; openFac(); }
+      else { document.getElementById('passErr').textContent = 'รหัสผ่านไม่ถูกต้อง'; inp.value = ''; }
+    };
+    return;
+  }
+  if(ui.facRound == null) ui.facRound = S.screen === 'table' ? S.round : 0;
+  renderFac();
+}
+function renderFac(){
+  var tabs = [['prompts','คำถามกระตุ้น & เฉลย'],['score','ตรวจให้คะแนน'],['obs','แบบสังเกตพฤติกรรม'],['data','ตั้งค่า & Export']];
+  var h = '<div class="ov"><div class="md wide"><div class="mh"><h2>🧭 ผู้ดำเนินเกม</h2><button class="btn g sm" data-act="facLock">🔒 ล็อก</button><button class="x" data-act="closeLayer" aria-label="ปิด">✕</button></div>';
+  h += '<div style="padding:10px 16px 0"><div class="tabs">' + tabs.map(function(t){ return '<button class="tab ' + (ui.facTab===t[0]?'on':'') + '" data-act="facTab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><p class="small muted" style="margin:6px 0 0">ทีม ' + esc(S.group||'-') + ' · ' + (isFun() ? 'โหมดเล่นสนุก (ชุด ' + S.funSets.join(', ') + ')' : 'โหมดวิจัย เส้นทาง ' + S.route) + ' · ' + N() + ' คน · ' + (S.mode==='digital'?'เล่นบนจอรอบวง':'เขียนลงกระดาษ') + '</p></div><div class="mb" id="facBody">';
+  if(ui.facTab === 'prompts') h += facPrompts();
+  else if(ui.facTab === 'score') h += facScore();
+  else if(ui.facTab === 'obs') h += facObs();
+  else h += facData();
+  h += '</div></div></div>';
+  var b = document.getElementById('facBody'), sc = b ? b.scrollTop : 0;
+  layer.innerHTML = h;
+  b = document.getElementById('facBody'); if(b) b.scrollTop = sc;
+}
+function roundChips(){
+  var h = '<div class="chips" style="margin-bottom:10px">';
+  for(var r=0;r<5;r++){ var s = setOf(r); h += '<button class="chip ' + (ui.facRound===r?'on':'') + '" data-act="facRound" data-r="' + r + '">รอบ ' + (r+1) + ' · ชุด ' + s.id + '</button>'; }
+  return h + '</div>';
+}
+function facPrompts(){
+  var s = setOf(ui.facRound), h = roundChips();
+  h += '<div class="key"><b>วิธีใช้:</b> ' + esc(G.facilitatorCardUsage) + '</div><h3>' + esc(s.title) + '</h3><div class="g2"><div><h4>คำถามกระตุ้นระหว่างเล่น</h4>';
+  ['choose','think','create'].forEach(function(k){ var fp = s.facilitatorPrompts[k]; if(!fp) return; h += '<div class="key"><b>' + esc(fp.label) + '</b><ul>' + fp.questions.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join('') + '</ul></div>'; });
+  h += '<div class="key small">ถ้าผู้เล่นตอบสั้น ถามต่อว่า “เพราะอะไร” “ใครได้รับผลบ้าง” หรือ “ทำจริงได้อย่างไร”</div>';
+  h += '<h4>คำถามบนจอเด็ก ↔ ข้อในใบตอบ</h4><div class="tw"><table><tr><th>บนจอ</th><th>ข้อวิจัย</th></tr>' + STEPS.filter(function(x){ return x.f; }).map(function(x){ return '<tr><td>' + esc(x.q) + '</td><td>' + x.f.map(function(f){ return esc(FIELDS[f.k]); }).join('<br>') + '</td></tr>'; }).join('') + '</table></div>';
+  h += '</div><div><h4>เฉลยแนวคำตอบ (ห้ามแสดงต่อผู้เล่น)</h4>' + keyHtml(s) + '</div></div>';
+  return h;
+}
+function keyHtml(s, only){
+  var k = s.answerKeys, h = '';
+  ['q1','q2','q3','q4','q5'].forEach(function(q){
+    if(only && only !== q) return; var x = k[q]; if(!x) return;
+    h += '<div class="key"><b>' + esc(x.label) + '</b>';
+    if(x.answers) h += '<ul>' + x.answers.map(function(a){ return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>';
+    if(x.levels) h += '<ul>' + x.levels.map(function(l){ return '<li><b>' + esc(l.condition) + '</b>: ' + esc(l.example) + '</li>'; }).join('') + '</ul>';
+    if(x.criteria) h += '<div>' + esc(x.criteria) + '</div>';
+    h += '</div>';
+  });
+  return h;
+}
+function ansBox(t){ return filled(t) ? '<div class="ans">' + esc(t) + '</div>' : '<div class="ans e">ไม่ได้เขียน</div>'; }
+function facScore(){
+  var h = '<div class="key small">' + esc(G.scoring.q4Intro || '') + '<br>ข้อ 1, 2, 3, 5 ให้ 1 หรือ 0 · ข้อ 4 ให้ 2, 1 หรือ 0 · เต็มรอบละ 6 คะแนน · 5 รอบ 30 คะแนน · คะแนนนี้ไม่แสดงให้ผู้เล่นเห็น</div>';
+  h += '<h3>สรุปคะแนนรายบุคคล</h3><div class="tw"><table><tr><th>ผู้เล่น</th>';
+  for(var r=0;r<5;r++) h += '<th class="c">รอบ ' + (r+1) + '<br><span class="small muted">/6</span></th>';
+  h += '<th class="c">รวม /30</th><th>ระดับผล</th></tr>';
+  PLS().forEach(function(p){
+    h += '<tr><td>' + avaOf(p) + ' ' + esc(pname(p)) + '</td>';
+    for(var r=0;r<5;r++){ var x = roundScore(p,r); h += '<td class="c">' + (x.n ? x.total + (x.n<5?'<span class="small muted">*</span>':'') : '—') + '</td>'; }
+    var t = totalScore(p);
+    h += '<td class="c"><b>' + t.total + '</b></td><td>' + (t.n ? esc(band(t.total)) + (t.n<25?' <span class="small muted">(ตรวจ ' + t.n + '/25 ข้อ)</span>':'') : '—') + '</td></tr>';
+  });
+  h += '</table></div><p class="small muted">* ยังตรวจไม่ครบ 5 ข้อในรอบนั้น · เกณฑ์: ' + G.scoring.bands.map(function(b){ return esc(b.range) + ' = ' + esc(b.level); }).join(' · ') + '</p>';
+  h += '<h3 style="margin-top:16px">ตรวจรายรอบ</h3>' + roundChips();
+  var s = setOf(ui.facRound), r0 = ui.facRound, dig = S.mode === 'digital';
+  h += '<p class="small"><b>' + esc(s.title) + '</b></p>';
+  if(!dig) h += '<p class="small muted">โหมดเขียนลงกระดาษ: ตรวจจากใบตอบจริงแล้วบันทึกคะแนนที่นี่</p>';
+  PLS().forEach(function(p){
+    var a = (S.answers[r0]||{})[p]||{}, sc = obj(obj(S.scores, p), r0), rs = roundScore(p,r0);
+    h += '<div class="sc"><div style="display:flex;justify-content:space-between;align-items:center"><b>' + avaOf(p) + ' ' + esc(pname(p)) + '</b><span class="badge">' + rs.total + ' / 6</span></div>';
+    if(dig) h += '<div class="small muted" style="margin-top:6px">ส่วนที่ 1 (ไม่คิดคะแนน)</div>' + ansBox([a.feel ? 'รู้สึก: ' + a.feel : '', a.ifMe ? 'ถ้าเป็นฉัน: ' + a.ifMe : ''].filter(Boolean).join('\n'));
+    SCORE_ITEMS.forEach(function(it){
+      var txt = it.k === 'q2' ? ((filled(a.q2real)||filled(a.q2think)) ? 'เรื่องจริง: ' + (a.q2real||'') + '\nที่คิดเอง: ' + (a.q2think||'') : '') : (a[it.k] || '');
+      h += '<div class="sr"><div><b>' + it.label + '</b>' + (dig ? ansBox(txt) : '') + '<details><summary class="small muted">ดูเฉลย</summary>' + keyHtml(s, it.k) + '</details></div><div class="seg">';
+      for(var v=0; v<=it.max; v++) h += '<button class="' + (sc[it.k]===v?'on':'') + '" data-act="score" data-p="' + p + '" data-k="' + it.k + '" data-v="' + v + '">' + v + '</button>';
+      h += '</div></div>';
+    });
+    if(dig) h += '<div class="small muted">ส่วนที่ 4 (ไม่คิดคะแนน)</div>' + ansBox(a.discover);
+    h += '</div>';
+  });
+  return h;
+}
+function facObs(){
+  var oc = G.observationCriteria;
+  var h = '<p class="small muted" style="margin-top:0">' + esc(oc.objective) + '</p><div class="key small">' + oc.levels.map(function(l){ return '<b>' + l.score + ' = ' + esc(l.level) + '</b> ' + esc(l.description); }).join('<br>') + '</div>';
+  h += '<div class="tw"><table><tr><th>ด้านที่สังเกต</th>' + PLS().map(function(p){ return '<th class="c">' + avaOf(p) + ' ' + esc(pname(p)) + '</th>'; }).join('') + '</tr>';
+  oc.dimensions.forEach(function(d){
+    h += '<tr><td><b>' + esc(d.aspect) + '</b><br><span class="small muted">' + esc(d.behavior) + '</span></td>';
+    PLS().forEach(function(p){ var v = (S.obs[p]||{})[d.no]; h += '<td class="c"><div class="seg">' + [1,2,3].map(function(x){ return '<button class="' + (v===x?'on':'') + '" data-act="obs" data-p="' + p + '" data-d="' + d.no + '" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div></td>'; });
+    h += '</tr>';
+  });
+  h += '<tr><th>คะแนนรวม / 15</th>' + PLS().map(function(p){ var t = obsTotal(p); return '<th class="c">' + (t.n ? t.total : '—') + (t.n && t.n<5 ? ' <span class="small muted">(' + t.n + '/5)</span>' : '') + '</th>'; }).join('') + '</tr>';
+  h += '<tr><td>บันทึกเพิ่มเติม</td>' + PLS().map(function(p){ return '<td><textarea data-obsnote="' + p + '">' + esc(S.obsNote[p]||'') + '</textarea></td>'; }).join('') + '</tr></table></div><p class="small muted">' + esc(oc.note) + '</p>';
+  return h;
+}
+function facData(){
+  var h = '<div class="g2"><div><h3 style="margin-top:0">⚙️ ตั้งค่าเสริม</h3>';
+  h += '<button class="swt ' + (S.timerOn?'on':'') + '" data-act="timerOn"><i></i><span>⏱ แสดงนาฬิกาจับเวลา ' + (ROUND_SEC/60) + ' นาที/รอบ บนแถบด้านบน<br><span class="small muted">ปิดไว้เป็นค่าเริ่มต้น เด็กจะไม่รู้สึกกดดัน</span></span></button>';
+  h += '<button class="swt ' + (S.fx?'on':'') + '" data-act="fxOn" style="margin-top:10px"><i></i><span>🎲 ลูกเล่นสุ่ม: บอสสุ่มร่าง · วงล้อลำดับ · การ์ดอีเวนต์<br><span class="small muted">ไม่กระทบคำตอบ/คะแนน ปิดได้ถ้าต้องการเงื่อนไขการเล่นที่เหมือนกันทุกกลุ่ม</span></span></button>';
+  var fb = bossP();
+  if(S.fx) h += '<p class="small" style="margin:8px 0 0">' + (fb ? '👑 บอสเกมนี้: ' + fb.emo + ' ' + esc(fb.name) + ' (จุดอ่อน Mind Trap กลุ่ม ' + fb.group + ' · ' + esc(fb.groupName) + ') · รอบที่ตรงจุดอ่อน: ' + ([0,1,2,3,4].filter(isWeak).map(function(x){ return x+1; }).join(', ') || 'ไม่มี') : '👑 ยังไม่ได้สุ่มบอส (สุ่มตอนเริ่มเกม)') +
+    '<br>🎁 การ์ดอีเวนต์: ' + ([0,1,2,3,4].map(function(x){ var e = S.events[x]; return e ? 'รอบ ' + (x+1) + ' ' + EVENTS[e.type].emo + ' ' + EVENTS[e.type].name : ''; }).filter(Boolean).join(' · ') || 'ยังไม่มี') + '</p>';
+  h += '<label style="display:block;margin-top:10px"><span class="small"><b>ชื่อทีม / กลุ่ม (ใส่ใน CSV)</b></span><input type="text" data-bind="group" value="' + esc(S.group) + '" placeholder="เช่น กลุ่ม 1"></label>';
+  h += '<h3>Export ข้อมูล</h3><p class="small">ไฟล์ CSV หนึ่งแถวต่อผู้เล่น มี Pre/Post-test คำตอบข้อ 1–5 ทุกรอบ คะแนนตรวจ แบบสังเกต แบบสะท้อน ขอบคุณเพื่อน สมุดมอนสเตอร์ และการโจมตีบอส เปิดใน Excel ภาษาไทยไม่เพี้ยน</p><button class="btn" data-act="csv">⬇ Export CSV</button>';
+  h += '<h3>พาไปหน้า…</h3><p class="small">ตอนนี้: ' + esc({setup:'หน้าเริ่ม',pretest:'Pre-test',table:'รอบ ' + (S.round+1),finale:'ภารกิจสุดท้าย'}[S.screen]) + '</p><div class="chips"><button class="btn g sm" data-act="navSetup">หน้าเริ่ม</button><button class="btn g sm" data-act="navPre">Pre-test</button>';
+  for(var r=0;r<5;r++) h += '<button class="btn g sm" data-act="navRound" data-r="' + r + '">รอบ ' + (r+1) + '</button>';
+  h += '<button class="btn g sm" data-act="navBoss">ฉากตีบอส (รอบนี้)</button><button class="btn g sm" data-act="navFinale">ภารกิจสุดท้าย</button></div>';
+  h += '<h3>เริ่มกลุ่มใหม่</h3><p class="small">ล้างข้อมูลทั้งหมดของกลุ่มนี้ในเครื่อง (ควร Export CSV ก่อน)</p><button class="btn w" data-act="askReset">🗑 รีเซ็ตข้อมูล</button><div id="resetBox"></div></div>';
+  h += '<div><h3 style="margin-top:0">เปรียบเทียบ Pre / Post-test</h3><div class="tw"><table><tr><th>ผู้เล่น</th><th class="c">Pre /50</th><th class="c">Post /50</th><th class="c">ผลต่าง</th></tr>';
+  PLS().forEach(function(p){
+    var a = testTotal('pre',p), b = testTotal('post',p);
+    h += '<tr><td>' + avaOf(p) + ' ' + esc(pname(p)) + '</td><td class="c">' + (a.answered ? a.total + (a.answered<10?'*':'') : '—') + '</td><td class="c">' + (b.answered ? b.total + (b.answered<10?'*':'') : '—') + '</td><td class="c">' + (a.answered>=10 && b.answered>=10 ? (b.total-a.total>0?'+':'') + (b.total-a.total) : '—') + '</td></tr>';
+  });
+  h += '</table></div><p class="small muted">' + esc(G.prePostTest.totalNote) + ' · * ยังตอบไม่ครบ 10 ข้อ</p><p class="small">กระดานบอส: ' + Math.min(S.boss.filled,SLOTS) + '/' + SLOTS + ' ช่อง · พลังโจมตีปกติ ' + dmg() + ' ช่อง/ครั้ง (' + N() + ' คน) · ตรงจุดอ่อนบอส ×2 · การ์ดพลังคูณสอง +1</p></div></div>';
+  return h;
+}
+
+/* ================= CSV (คอลัมน์เดิม) ================= */
+function csvCell(v){ v = v == null ? '' : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }
+function buildCSV(){
+  var head = ['group','route','mode','player_no','player_name','boss_filled'];
+  var i, r;
+  for(i=1;i<=10;i++) head.push('pre_' + i); head.push('pre_total');
+  for(i=1;i<=10;i++) head.push('post_' + i); head.push('post_total');
+  for(r=1;r<=5;r++){
+    head.push('r'+r+'_set','r'+r+'_feel','r'+r+'_ifMe','r'+r+'_q1','r'+r+'_q2_real','r'+r+'_q2_think','r'+r+'_q3','r'+r+'_q4','r'+r+'_q5','r'+r+'_discover');
+    head.push('r'+r+'_score_q1','r'+r+'_score_q2','r'+r+'_score_q3','r'+r+'_score_q4','r'+r+'_score_q5','r'+r+'_score_total','r'+r+'_attacked_boss');
+  }
+  head.push('score_total_30','score_level');
+  G.observationCriteria.dimensions.forEach(function(d){ head.push('obs_' + d.no); }); head.push('obs_total_15','obs_note');
+  G.reflectionQuestions.forEach(function(q){ head.push('reflect_' + q.no); });
+  head.push('thanks_to','thanks_text','monsters_caught');
+  var rows = [head];
+  PLS().forEach(function(p){
+    var row = [S.group, routeCode(), S.mode, p+1, pname(p), Math.min(S.boss.filled,SLOTS)];
+    var pre = S.pre[p]||{}, post = S.post[p]||{}, i;
+    for(i=1;i<=10;i++) row.push(pre[i]!=null?pre[i]:''); row.push(testTotal('pre',p).answered?testTotal('pre',p).total:'');
+    for(i=1;i<=10;i++) row.push(post[i]!=null?post[i]:''); row.push(testTotal('post',p).answered?testTotal('post',p).total:'');
+    for(var r=0;r<5;r++){
+      var a = (S.answers[r]||{})[p]||{}, sc = ((S.scores[p]||{})[r])||{}, rs = roundScore(p,r);
+      row.push(setOf(r).id, a.feel, a.ifMe, a.q1, a.q2real, a.q2think, a.q3, a.q4, a.q5, a.discover);
+      SCORE_ITEMS.forEach(function(it){ row.push(sc[it.k]!=null?sc[it.k]:''); }); row.push(rs.n?rs.total:''); row.push(hit(r,p)?1:0);
+    }
+    var t = totalScore(p); row.push(t.n?t.total:'', t.n?band(t.total):'');
+    var ob = S.obs[p]||{}; G.observationCriteria.dimensions.forEach(function(d){ row.push(ob[d.no]!=null?ob[d.no]:''); });
+    var ot = obsTotal(p); row.push(ot.n?ot.total:'', S.obsNote[p]||'');
+    var rf = S.reflect[p]||{}; G.reflectionQuestions.forEach(function(q){ row.push(rf[q.no]||''); });
+    var th = S.thanks[p]||{}; row.push(th.to!==''&&th.to!=null?pname(+th.to):'', th.text||'');
+    var dx = S.dex[p]||{}; row.push(Object.keys(dx).filter(function(k){ return dx[k]; }).join(' '));
+    rows.push(row);
+  });
+  return '﻿' + rows.map(function(rw){ return rw.map(csvCell).join(','); }).join('\r\n');
+}
+function exportCSV(){
+  var csv = buildCSV(), blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  var name = 'EGO_MIRROR_' + (S.group||'group').replace(/[\\\/:*?"<>|\s]+/g,'_') + '_Route' + routeCode() + '_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+  toast('ดาวน์โหลด ' + name);
+}
+window.__egoCSV = buildCSV;
+window.__egoState = function(){ return S; };
+
+/* ================= flow actions ================= */
+function setCount(n){
+  n = Math.max(1, Math.min(5, n));
+  while(S.players.length < n){ S.players.push(''); }
+  S.players.length = n;
+  for(var i=0;i<n;i++){ if(!S.avatars[i]){ S.avatars[i] = AVATARS.filter(function(a){ return S.avatars.indexOf(a) < 0; })[0]; } }
+}
+function startGame(){ closeLayer(); ui.wheelTok++; S.screen = 'table'; S.round = 0; S.step = 'reveal'; S.turn = {i:0,p:0,k:0,curtain:true}; timerReset(); save(); render(); sfx('ready'); }
+function afterPretest(){
+  if(S.fx){ if(S.boss.type == null) rollBoss(); S.screen = 'encounter'; ui.bossAnim = true; save(); render(); sfx('ready'); }
+  else startGame();
+}
+function beginTurns(){ var o = ord(); S.step = 'turns'; S.turn = {i:0, p:(S.mode === 'paper' ? 0 : o[0]), k:0, curtain:true}; save(); render(); sfx('ready'); }
+function newGameSameTeam(){ /* โหมดเล่นสนุก: เก็บชื่อ/อวตาร/ทีม ล้างคำตอบเดิม แล้วสุ่มเรื่องใหม่ */
+  var keep = {group:S.group, players:S.players.slice(), avatars:S.avatars.slice(), mode:S.mode, route:S.route, timerOn:S.timerOn, fx:S.fx};
+  S = fresh(); for(var k in keep) S[k] = keep[k];
+  S.playMode = 'fun'; drawFun(); ui.flipped = {}; ui.facRound = null; ui.wheelTok++;
+  save(); closeLayer(); render(); sfx('ready'); toast('🎲 สุ่มเรื่องชุดใหม่แล้ว!');
+}
+function testAdvance(kind){
+  if(kind === 'pre'){
+    var t = S.tq;
+    if(t.q < 9){ t.q++; }
+    else { t.p++; t.q = 0; t.curtain = true; sfx('ready'); if(t.p >= N()){ afterPretest(); return; } }
+  } else {
+    var f = S.fin;
+    if(f.q < 9) f.q++; else { f.part = 'reflect'; f.q = 0; sfx('ready'); }
+  }
+  save(); render();
+}
+function wizNext(){
+  var t = S.turn, st = STEPS[t.k];
+  if(S.mode === 'paper' && st.sec){ PLS().forEach(function(p){ obj(obj(S.done, S.round), p)[st.sec] = true; }); }
+  if(t.k < STEPS.length - 1){ t.k++; sfx('tap'); save(); render(); }
+  else finishTurn();
+}
+function finishTurn(){
+  var t = S.turn, o = ord(), ti = t.i || 0;
+  if(S.mode !== 'paper' && ti < N() - 1){ S.turn = {i:ti+1, p:o[ti+1], k:0, curtain:true}; sfx('ready'); }
+  else if(S.fx){ if(!S.events[S.round]) drawEvent(S.round); S.step = 'event'; sfx('chime'); }
+  else { S.step = 'boss'; sfx('pop'); }
+  save(); render();
+}
+function doHit(p){
+  var r = S.round; if(hit(r,p) || !canAttack(r,p) || bossHP() <= 0) return;
+  var d = dmgFor(r);
+  obj(obj(S.boss,'hits'), r)[p] = true; S.boss.filled = Math.min(SLOTS, S.boss.filled + d); save();
+  sfx('hit');
+  var hp = bossHP(), wrap = document.getElementById('bossWrap');
+  var btn = app.querySelector('.ab[data-p="' + p + '"]');
+  if(btn){ btn.classList.remove('can'); btn.classList.add('hit'); btn.disabled = true; btn.querySelector('small').textContent = '✓ โจมตีแล้ว'; }
+  var fill = document.getElementById('hpFill'), txt = document.getElementById('hpTxt');
+  if(fill) fill.style.width = (hp/SLOTS*100) + '%'; if(txt) txt.textContent = '❤️ HP ' + hp + ' / ' + SLOTS;
+  if(wrap){
+    wrap.classList.remove('shake','flash'); void wrap.offsetWidth; wrap.classList.add('shake','flash');
+    setTimeout(function(){ wrap.classList.remove('flash'); }, 160);
+    var dm = document.createElement('div'); dm.className = 'dmg'; dm.textContent = '−' + d + ' HP';
+    dm.style.marginLeft = (Math.random()*80 - 40) + 'px'; wrap.appendChild(dm); setTimeout(function(){ dm.remove(); }, 1050);
+    sparks(wrap);
+  }
+  var nb = document.getElementById('nextRoundBtn');
+  if(hp <= 0){
+    Array.prototype.forEach.call(app.querySelectorAll('.ab.can'), function(b){ b.classList.remove('can'); b.disabled = true; });
+    if(wrap){ setTimeout(function(){ wrap.classList.add('explode'); sfx('boom'); }, 350); }
+    if(!S.boss.oathShown){ S.boss.oathShown = true; save(); setTimeout(function(){ showVictory(); render(); }, 1500); }
+  } else if(nb && !attackersLeft()){ nb.className = 'big green pulse'; }
+}
+function nextRound(){
+  closeLayer();
+  if(S.round >= 4){ S.screen = 'finale'; S.fin = {stage:'intro', p:0, part:'thanks', q:0, curtain:true}; S.timer.running = false; save(); render(); sfx('win'); return; }
+  S.round++; S.step = 'reveal'; S.turn = {i:0,p:0,k:0,curtain:true}; timerReset(); save(); render(); sfx('ready');
+}
+function finNext(){
+  var f = S.fin;
+  if(f.part === 'thanks'){ f.part = 'post'; f.q = 0; }
+  else if(f.part === 'reflect'){
+    if(f.q < 4) f.q++;
+    else if(f.p < N() - 1){ f.p++; f.part = 'thanks'; f.q = 0; f.curtain = true; sfx('ready'); }
+    else { f.stage = 'end'; sfx('win'); }
+  }
+  save(); render();
+}
+
+/* ================= events ================= */
+document.addEventListener('click', function(e){
+  var el = e.target.closest('[data-act]'); if(!el) return;
+  var act = el.getAttribute('data-act'), d = el.dataset;
+  if(act === 'closeBg'){ if(e.target === el) closeLayer(); return; }
+  switch(act){
+    /* top */
+    case 'mute': P.muted = !P.muted; savePref(); render(); if(!P.muted) sfx('pick'); break;
+    case 'fac': openFac(); break;
+    case 'book': renderBook(); sfx('tap'); break;
+    case 'timer': timerToggle(); break;
+    /* setup */
+    case 'route': S.route = d.v; save(); render(); sfx('pick'); break;
+    case 'playMode': S.playMode = d.v; if(d.v === 'fun' && !validFun()) drawFun(); save(); render(); sfx('pick'); break;
+    case 'reroll': drawFun(); save(); render(); sfx('pick'); break;
+    case 'clearHist': ask('ล้างประวัติเรื่องที่เล่นแล้วทั้งหมดในเครื่องนี้?<br><span class="small muted">(ไม่ลบคำตอบหรือคะแนนของกลุ่ม)</span>', '🧹 ล้างประวัติ', function(){ saveHist({played:[]}); render(); toast('ล้างประวัติแล้ว สุ่มได้ครบ 25 เรื่องอีกครั้ง'); }); break;
+    case 'encGo': startGame(); break;
+    case 'orderGo': ui.wheelTok++; beginTurns(); break;
+    case 'flipEvent': var ev0 = S.events[S.round]; if(!ev0 || ev0.open) break; ev0.open = true; ui.justFlip = 'E'; save(); render(); sfx('flip'); setTimeout(function(){ sfx('catch'); }, 650); break;
+    case 'guessReveal': var ev1 = S.events[S.round]; if(ev1){ ev1.revealed = true; save(); render(); sfx('win'); } break;
+    case 'shieldHint': var ev2 = S.events[S.round]; if(ev2){ ev2.hint = true; save(); render(); sfx('chime'); } break;
+    case 'shieldFix': renderShieldFix(+d.p); sfx('tap'); break;
+    case 'shieldDone': closeLayer(); render(); break;
+    case 'eventGo': S.step = 'boss'; save(); render(); sfx('pop'); break;
+    case 'playAgain': ask('เริ่มเกมใหม่กับทีมเดิม และสุ่มเรื่องชุดใหม่?<br><span class="small muted">คำตอบของเกมนี้จะถูกล้าง (ผู้ดำเนินเกม Export CSV ไว้ก่อนได้)</span>', '🔁 เล่นอีกเกม', newGameSameTeam); break;
+    case 'fxOn': S.fx = !S.fx; save(); render(); renderFac(); break;
+    case 'mode': S.mode = d.v; save(); render(); sfx('pick'); break;
+    case 'count': setCount(+d.v); save(); render(); sfx('pick'); break;
+    case 'pickAva': renderAvaPicker(+d.p); sfx('tap'); break;
+    case 'setAva':
+      var pp = +d.p, other = S.avatars.indexOf(d.a);
+      if(other >= 0 && other !== pp) S.avatars[other] = S.avatars[pp];
+      S.avatars[pp] = d.a; save(); closeLayer(); render(); sfx('pick'); break;
+    case 'start':
+      if(S.playMode === 'fun'){ if(!validFun()) drawFun(); recordFun(); }
+      if(S.fx) rollBoss();
+      S.screen = 'pretest'; S.tq = {p:0,q:0,curtain:true}; save(); render(); sfx('ready'); break;
+    /* tests */
+    case 'preReady': S.tq.curtain = false; save(); render(); sfx('ready'); break;
+    case 'testA':
+      if(ui.lock) return; ui.lock = true;
+      obj(S[d.k], +d.p)[+d.n] = +d.v; save(); sfx('pick');
+      Array.prototype.forEach.call(el.parentNode.querySelectorAll('button'), function(b){ b.classList.toggle('on', b === el); });
+      var kd = d.k; setTimeout(function(){ ui.lock = false; testAdvance(kd); }, 420);
+      break;
+    case 'testNext': testAdvance(d.k); break;
+    case 'testBack': if(d.k === 'pre'){ if(S.tq.q > 0) S.tq.q--; } else { if(S.fin.q > 0) S.fin.q--; } save(); render(); break;
+    /* round */
+    case 'flipCard':
+      var L = d.l;
+      if(L === 'S'){ if(flips().S) break; flips().S = true; }
+      else { if(ui.flipped[flipKey(L)]) break; ui.flipped[flipKey(L)] = true; }
+      ui.justFlip = L; save(); render(); sfx('flip');
+      if(L === 'M') setTimeout(function(){ sfx('pop'); }, 650);
+      break;
+    case 'zoom': showZoom(d.l); break;
+    case 'startTurns':
+      if(S.fx && N() > 1){ rollOrder(S.round); S.step = 'order'; ui.wheelAnim = true; save(); render(); sfx('ready'); }
+      else beginTurns();
+      break;
+    case 'turnReady': S.turn.curtain = false; save(); render(); sfx('ready'); break;
+    case 'skipPlayer': finishTurn(); break;
+    case 'wizNext': wizNext(); break;
+    case 'wizBack': if(S.turn.k > 0){ S.turn.k--; save(); render(); } else if(S.mode !== 'paper'){ S.turn.curtain = true; save(); render(); } else { S.step = 'reveal'; save(); render(); } break;
+    case 'nextPlayer': finishTurn(); break;
+    case 'toBoss': finishTurn(); break;
+    case 'feel':
+      var ta = app.querySelector('textarea[data-f="feel"]');
+      if(ta){ var v = ta.value.trim(); ta.value = v ? v + ' ' + d.v : d.v; ans(S.round, S.turn.p).feel = ta.value; saveSoon(); refreshNext(); }
+      sfx('tap'); break;
+    case 'catch':
+      var code = monsterOf(S.round); obj(S.dex, S.turn.p)[code] = true; save(); sfx('catch');
+      flyToBook(document.getElementById('monBig'));
+      setTimeout(function(){ toast('📘 จับ “' + monsterName(code) + '” ใส่สมุดแล้ว!'); wizNext(); }, 900);
+      break;
+    case 'uncatch': var cd = monsterOf(S.round); delete obj(S.dex, S.turn.p)[cd]; save(); render(); break;
+    case 'catchP':
+      var cq = +d.p, cc2 = monsterOf(S.round), dx = obj(S.dex, cq);
+      if(dx[cc2]) delete dx[cc2]; else { dx[cc2] = true; sfx('catch'); var bk = document.getElementById('bookBtn'); if(bk){ bk.classList.remove('gulp'); void bk.offsetWidth; bk.classList.add('gulp'); } }
+      save(); el.classList.toggle('on', !!dx[cc2]); break;
+    case 'hit':
+      if(S.mode === 'paper'){ obj(obj(S.done, S.round), +d.p).create = true; }
+      doHit(+d.p); break;
+    case 'oath': showVictory(); break;
+    case 'nextRound':
+      if(attackersLeft() > 0) ask('ยังมีคนที่ยังไม่ได้โจมตีบอสเลยนะ<br>ไปต่อเลยไหม?', 'ไปต่อเลย', nextRound);
+      else nextRound();
+      break;
+    /* finale */
+    case 'finStart': S.fin = {stage:'player', p:0, part:'thanks', q:0, curtain:true}; save(); render(); sfx('ready'); break;
+    case 'finReady': S.fin.curtain = false; save(); render(); sfx('ready'); break;
+    case 'thxTo': var tt = obj(S.thanks, S.fin.p); tt.to = String(tt.to) === d.to ? '' : d.to; save(); render(); sfx('pick'); break;
+    case 'finNext': finNext(); break;
+    case 'finBack': if(S.fin.q > 0) S.fin.q--; else { S.fin.part = 'post'; S.fin.q = 9; } save(); render(); break;
+    /* overlays */
+    case 'askYes': var fn = ui.pending; ui.pending = null; closeLayer(); if(fn) fn(); break;
+    case 'closeLayer': closeLayer(); break;
+    /* facilitator */
+    case 'facTab': ui.facTab = d.v; renderFac(); var fb = document.getElementById('facBody'); if(fb) fb.scrollTop = 0; break;
+    case 'facRound': ui.facRound = +d.r; renderFac(); break;
+    case 'facLock': ui.facOK = false; closeLayer(); toast('ล็อกโหมดผู้ดำเนินเกมแล้ว'); break;
+    case 'score': var so = obj(obj(S.scores, +d.p), ui.facRound); so[d.k] = so[d.k] === +d.v ? null : +d.v; if(so[d.k] == null) delete so[d.k]; save(); renderFac(); break;
+    case 'obs': var oo = obj(S.obs, +d.p); oo[d.d] = oo[d.d] === +d.v ? undefined : +d.v; if(oo[d.d] == null) delete oo[d.d]; save(); renderFac(); break;
+    case 'timerOn': S.timerOn = !S.timerOn; if(!S.timerOn) S.timer.running = false; save(); render(); renderFac(); break;
+    case 'csv': exportCSV(); break;
+    case 'navSetup': closeLayer(); S.screen = 'setup'; save(); render(); break;
+    case 'navPre': closeLayer(); S.screen = 'pretest'; S.tq = {p:0,q:0,curtain:true}; save(); render(); break;
+    case 'navRound': closeLayer(); ui.wheelTok++; S.screen = 'table'; S.round = +d.r; S.step = 'reveal'; S.turn = {i:0,p:0,k:0,curtain:true}; timerReset(); save(); render(); break;
+    case 'navBoss': closeLayer(); ui.wheelTok++; S.screen = 'table'; S.step = 'boss'; save(); render(); break;
+    case 'navFinale': closeLayer(); S.screen = 'finale'; S.fin = {stage:'intro', p:0, part:'thanks', q:0, curtain:true}; save(); render(); break;
+    case 'askReset': document.getElementById('resetBox').innerHTML = '<div class="key" style="margin-top:8px">ยืนยันล้างข้อมูลทั้งหมด? <button class="btn w sm" data-act="doReset">ล้างเลย</button></div>'; break;
+    case 'doReset': S = fresh(); ui.wheelTok++; save(); ui.facRound = null; ui.flipped = {}; closeLayer(); render(); toast('ล้างข้อมูลแล้ว เริ่มกลุ่มใหม่ได้'); break;
+  }
+});
+function refreshNext(){
+  var nb = document.getElementById('nextBtn'); if(!nb) return;
+  var any = Array.prototype.some.call(app.querySelectorAll('textarea[data-f]'), function(t){ return filled(t.value); });
+  nb.textContent = any ? 'ไปต่อ ▶' : 'ข้ามข้อนี้ ▶'; nb.classList.toggle('green', any); nb.classList.toggle('skip', !any);
+}
+document.addEventListener('input', function(e){
+  var t = e.target, d = t.dataset;
+  if(d.bind){ S[d.bind] = t.value; saveSoon(); return; }
+  if(d.name != null){ S.players[+d.name] = t.value; saveSoon(); return; }
+  if(d.f){ ans(S.round, S.turn.p)[d.f] = t.value; saveSoon(); refreshNext(); return; }
+  if(d.sf){ ans(S.round, +d.sp)[d.sf] = t.value; saveSoon(); return; }
+  if(d.thanksText != null){ obj(S.thanks, +d.thanksText).text = t.value; saveSoon(); return; }
+  if(d.reflect){ obj(S.reflect, S.fin.p)[d.reflect] = t.value; saveSoon(); return; }
+  if(d.obsnote != null){ S.obsNote[+d.obsnote] = t.value; saveSoon(); return; }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && layer.innerHTML && !layer.querySelector('.vic')) closeLayer();
+});
+document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+window.addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', function(){ if(document.hidden) save(); });
+
+render();
+
+/* ================= offline: Service Worker ================= */
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js', {scope:'./'}).then(function(reg){ window.__egoSW = reg; }).catch(function(err){ window.__egoSWerr = String(err); });
+  });
+}
+})();
+</script>
+</body>
+</html>
