@@ -1,7 +1,7 @@
 {
   "name": "EGO MIRROR",
   "short_name": "EGO MIRROR",
-  "description": "EGO MIRROR เกมการ์ดสะท้อนตนเอง เล่นออฟไลน์ได้ 100% บนมือถือ iPad และคอมพิวเตอร์",
+  "description": "EGO MIRROR เกมการ์ดสะท้อนตนเอง เล่นออฟไลน์ได้ บนมือถือ iPad และคอมพิวเตอร์",
   "lang": "th",
   "dir": "ltr",
   "start_url": "./",

@@ -1,8 +1,7 @@
 /* EGO MIRROR — Service Worker
- * แคชไฟล์เกมทั้งหมดลงเครื่อง เปิดเล่นซ้ำได้ 100% แม้ปิดอินเทอร์เน็ต (cache-first)
- * เมื่อแก้ไฟล์เกมแล้วอัปโหลดใหม่ ให้เปลี่ยนเลขเวอร์ชันด้านล่าง เพื่อให้ทุกเครื่องโหลดไฟล์ใหม่
+ * แคชไฟล์เกมทั้งหมดลงเครื่อง เปิดเล่นซ้ำได้
  */
-var CACHE = 'ego-mirror-v11';
+var CACHE = 'ego-mirror';
 var ASSETS = ['./', './index.html', './data.js', './manifest.json'];
 
 self.addEventListener('install', function (e) {
